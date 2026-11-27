@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vowera — Creative Marketing &amp; Digital Experience</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;1,9..144,400&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F4EFE6;--bg2:#EBE4D6;--fg:#15130F;--dim:#6b655a;--line:#d8d0bf;--gold:#8a6d2f;--ember:#d6401f;color-scheme:light;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0B0B0D;--bg2:#141417;--fg:#F2EDE4;--dim:#A9A398;--line:#26262B;--gold:#C8A96A;--ember:#FF5A36;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0B0B0D;--bg2:#141417;--fg:#F2EDE4;--dim:#A9A398;--line:#26262B;--gold:#C8A96A;--ember:#FF5A36;color-scheme:dark}
+html{scroll-behavior:smooth;scroll-padding-top:calc(env(safe-area-inset-top,0px) + 70px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 16px/1.6 Manrope,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+h1,h2,h3,.d{font-family:Fraunces,Georgia,serif;font-weight:400;line-height:1.08;margin:0}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.w{max-width:1180px;margin:0 auto;padding:0 24px}
+.eb{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
+.dim{color:var(--dim)}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header .w{display:flex;align-items:center;justify-content:space-between;height:60px}
+.logo{font-family:Fraunces,serif;font-size:26px;text-decoration:none}.logo i{color:var(--gold);font-style:normal}
+nav{display:flex;gap:26px;align-items:center;font-size:14px}nav a{text-decoration:none;color:var(--dim)}nav a:hover{color:var(--fg)}
+.btn{display:inline-block;border:0;cursor:pointer;font:500 15px Manrope,sans-serif;padding:14px 28px;border-radius:99px;background:var(--fg);color:var(--bg);text-decoration:none;transition:.25s}
+.btn:hover{background:var(--gold);color:#0B0B0D}.btn.o{background:none;color:var(--fg);border:1px solid var(--line)}.btn.o:hover{border-color:var(--gold);color:var(--gold);background:none}
+#mb{display:none;background:none;border:0;color:var(--fg);font-size:26px;cursor:pointer}
+@media(max-width:760px){nav{display:none;position:absolute;top:60px;left:0;right:0;flex-direction:column;align-items:flex-start;padding:20px 24px;background:var(--bg);border-bottom:1px solid var(--line)}nav.open{display:flex}#mb{display:block}}
+.hero{position:relative;overflow:hidden;min-height:88svh;display:flex;align-items:center}
+.orb{position:absolute;border-radius:50%;filter:blur(80px);opacity:.28;animation:dr 14s ease-in-out infinite}
+@keyframes dr{50%{transform:translate(3%,-5%) scale(1.1)}}
+.hero h1{font-size:clamp(46px,9vw,124px);letter-spacing:-.02em;max-width:1000px;margin:22px 0}.hero em{color:var(--gold)}
+.mq{overflow:hidden;border-block:1px solid var(--line);padding:18px 0;color:var(--dim)}
+.mq div{display:flex;gap:44px;width:max-content;animation:mq 40s linear infinite;font:400 24px Fraunces,serif;white-space:nowrap}
+@keyframes mq{to{transform:translateX(-50%)}}
+section{padding-top:110px}
+.sh{font-size:clamp(34px,5.5vw,64px);margin-top:14px;max-width:820px}
+.rv{opacity:0;transform:translateY(26px);transition:opacity .9s,transform .9s}.rv.in{opacity:1;transform:none}
+.card{border:1px solid var(--line);background:var(--bg2);border-radius:20px}
+.proj{margin-top:34px}.proj summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:1.4fr 1fr;gap:30px;align-items:center}
+.proj summary::-webkit-details-marker{display:none}
+.cov{aspect-ratio:16/10;border-radius:18px;position:relative;overflow:hidden}
+.cov b{position:absolute;right:10px;bottom:-26px;font:400 clamp(110px,18vw,220px)/1 Fraunces,serif;color:transparent;-webkit-text-stroke:1px currentColor;opacity:.6}
+.proj h3{font-size:clamp(26px,3.6vw,42px);margin:10px 0}.proj summary:hover h3{color:var(--gold)}
+.cs{padding:34px 0 10px;display:grid;grid-template-columns:repeat(2,1fr);gap:26px 40px;max-width:900px}
+.cs h4{margin:0 0 6px;font:500 12px Manrope;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}.cs p{margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{font:inherit;font-size:14px;border:1px solid var(--line);background:none;color:var(--dim);padding:10px 18px;border-radius:99px;cursor:pointer;transition:.2s}
+.chip:hover{color:var(--fg);border-color:var(--dim)}.chip[aria-pressed=true]{border-color:var(--gold);color:var(--gold);background:color-mix(in srgb,var(--gold) 12%,transparent)}
+.svc{display:grid;grid-template-columns:50px 1fr 1.2fr;gap:20px;padding:26px 0;border-top:1px solid var(--line);align-items:start}
+.svc h3{font-size:clamp(24px,3vw,34px)}.svc small{display:block;margin-top:10px;color:var(--dim);font-size:14px}
+.art{padding:26px;margin-top:16px}.art summary{cursor:pointer;list-style:none}.art summary::-webkit-details-marker{display:none}
+.art h3{font-size:26px;margin:10px 0 4px}.art .b{max-width:680px;margin-top:20px;color:var(--dim)}.art .b p{margin:0 0 14px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.st b{display:block;font:400 72px Fraunces,serif;color:var(--gold)}
+.pil{padding:28px}.pil b{color:var(--gold);font-size:13px}.pil h3{font-size:28px;margin:12px 0 6px}
+@media(max-width:820px){.proj summary,.svc{grid-template-columns:1fr}.cs,.g3{grid-template-columns:1fr}}
+#wiz{max-width:760px;margin:36px auto 0;padding:34px}
+.bar{height:2px;background:var(--line);margin-bottom:28px}.bar i{display:block;height:2px;background:var(--gold);transition:width .5s}
+.sin{animation:si .45s}@keyframes si{from{opacity:0;transform:translateX(16px)}}
+#wiz h3{font-size:32px;margin:6px 0 4px;outline:0}
+label{display:block;font-size:14px;margin-top:18px}
+input,textarea{width:100%;margin-top:6px;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+input:focus,textarea:focus{outline:0;border-color:var(--gold)}
+.er{color:var(--ember);font-size:13px;margin:6px 0 0}
+.nv{display:flex;justify-content:space-between;align-items:center;margin-top:30px}
+footer{margin-top:120px;border-top:1px solid var(--line);padding:50px 0 40px;color:var(--dim);font-size:14px}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.orb,.mq div,.sin{animation:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header><div class="w"><a class="logo" href="#top">Vowera<i>.</i></a>
+<button id="mb" aria-label="Menu" aria-expanded="false">≡</button>
+<nav id="nv"><a href="#work">Work</a><a href="#services">Services</a><a href="#knowledge">Knowledge Hub</a><a href="#about">About</a><a class="btn" href="#start" style="color:var(--bg);padding:10px 22px">Start a project</a></nav></div></header>
+
+<main id="top">
+<div class="hero"><div class="orb" style="width:520px;height:520px;left:-140px;top:20px;background:var(--gold)"></div><div class="orb" style="width:460px;height:460px;right:-100px;bottom:0;background:var(--ember);animation-delay:-6s"></div>
+<div class="w" style="position:relative"><p class="eb">Vowera — Creative Marketing &amp; Digital Experience</p>
+<h1>Marketing with a <em>point of view.</em></h1>
+<p class="dim" style="max-width:520px;font-size:18px">Strategy, storytelling, video and motion — crafted to build brands people remember and customers who stay.</p>
+<p style="margin-top:34px;display:flex;gap:14px;flex-wrap:wrap"><a class="btn" href="#start">Start your project</a><a class="btn o" href="#work">Explore the work</a></p></div></div>
+<div class="mq" aria-hidden="true"><div id="mq"></div></div>
+
+<section class="w"><p class="d rv" style="font-size:clamp(28px,4.6vw,56px);max-width:960px;line-height:1.2">Marketing isn’t posting more. It’s understanding people, building real connection, and turning <span style="color:var(--gold)">ideas into measurable impact.</span></p></section>
+
+<section class="w" id="work"><p class="eb">Selected work</p><h2 class="sh">Stories we’ve helped tell.</h2><p class="dim">Sample projects shown as placeholders. Tap one to open the full case study.</p><div id="projs"></div></section>
+
+<section class="w" id="services"><p class="eb">Services</p><h2 class="sh">Value first. Tasks second.</h2><div id="svcs" style="margin-top:40px"></div></section>
+
+<section class="w"><div class="g3" id="stats"></div></section>
+
+<section class="w" id="knowledge"><p class="eb">Vowera Knowledge Hub</p><h2 class="sh">What the work has taught us.</h2><p class="dim">Practical, honest marketing knowledge from real campaigns, experiments and mistakes.</p><div class="chips" id="cats" style="margin:26px 0 8px"></div><div id="arts"></div></section>
+
+<section class="w" id="about"><p class="eb">About Vowera</p><h2 class="sh">A creative studio with a <em style="color:var(--gold)">personal signature.</em></h2>
+<p class="dim" style="max-width:700px;font-size:18px;margin-top:22px">Marketing is not just posting content or making attractive visuals. It is understanding audiences, building meaningful connections, developing strategic ideas and creating impact you can measure. Vowera is both a personal brand and a creative studio: you work directly with the person who thinks about your brand and crafts it.</p>
+<div class="g3" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-top:40px" id="pils"></div></section>
+
+<section class="w" id="start"><p class="eb">Start your project</p><h2 class="sh">Tell us about your world.</h2><p class="dim">Six short steps, about five minutes.</p>
+<div class="card" id="wiz"><div class="bar"><i id="pb" style="width:0"></i></div><div id="ws"></div></div></section>
+</main>
+
+<footer><div class="w" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px"><span class="d" style="font-size:26px;color:var(--fg)">Vowera<span style="color:var(--gold)">.</span></span><span>© 2026 Vowera. All rights reserved.</span></div></footer>
+
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const DISC=["Marketing Campaigns","Social Media","Content Creation","Video Editing","Motion Graphics","Creative Concepts","Branding"];
+$("#mq").innerHTML=[...DISC,...DISC].map(x=>`<span>${x} <span style="color:var(--gold)">✦</span></span>`).join("");
+$("#mb").onclick=e=>{const o=$("#nv").classList.toggle("open");e.currentTarget.setAttribute("aria-expanded",o)};
+$("#nv").onclick=e=>{if(e.target.tagName==="A")$("#nv").classList.remove("open")};
+
+// SAMPLE CONTENT: replace with real projects, articles and results.
+const P=[
+["A Product Launch That Started a Conversation","Marketing Campaigns","Consumer goods","An integrated launch built around one idea across social, video and email.","Build awareness before launch day and a waiting list of qualified buyers.","A crowded category, a modest budget and a very short runway.","Confident, minimal visuals with one recurring motion motif.","Teaser content to seed curiosity, then a launch-day sequence on every channel.",["Campaign concept","Short-form video","Email sequence"],"#FF5A36"],
+["A Social Series With a Signature Look","Social Media Marketing","Hospitality","A weekly format that turned a quiet feed into a destination.","Grow engaged followers and drive bookings.","Inconsistent posting and no distinct visual identity.","Editorial typography over warm, candid photography.","Three content pillars and one repeatable weekly format.",["Content pillars","Templates","Monthly calendar"],"#C8A96A"],
+["A Brand Film Cut for Every Screen","Video Editing","Technology","One shoot, a dozen edits, each paced for its platform.","Turn a single shoot into a library of platform-native video.","Hours of raw footage and a tight turnaround.","Fast rhythm, bold type and a distinctive colour grade.","A hero film first, then platform-specific cut-downs.",["Hero film","Vertical cut-downs","Motion titles"],"#7C8CFF"]];
+$("#projs").innerHTML=P.map((p,i)=>`<details class="proj rv"><summary><div class="cov" style="color:${p[9]};background:radial-gradient(120% 90% at 15% 10%,${p[9]}66,transparent 60%),var(--bg2)"><b>0${i+1}</b></div><div><p class="eb">${p[1]} · ${p[2]}</p><h3>${p[0]}</h3><p class="dim">${p[3]}</p><span style="color:var(--gold);font-size:14px">Open case study +</span></div></summary>
+<div class="cs"><div><h4>Client / industry</h4><p>Sample Client · ${p[2]}</p></div><div><h4>Objectives</h4><p>${p[4]}</p></div><div><h4>Challenges</h4><p>${p[5]}</p></div><div><h4>Creative direction</h4><p>${p[6]}</p></div><div><h4>Strategy &amp; execution</h4><p>${p[7]}</p></div><div><h4>Results &amp; lessons</h4><p class="dim">Add your verified results and the honest lesson this project taught you.</p></div><div style="grid-column:1/-1"><h4>Visual deliverables</h4><div class="chips">${p[8].map(x=>`<span class="chip" style="cursor:default">${x}</span>`).join("")}</div></div></div></details>`).join("");
+
+const SV=[["Digital Marketing Strategy","A clear plan before a single post goes live.","Research, positioning, channels, messaging and a measurable roadmap.","Scattered marketing and spend without direction."],
+["Social Media Management","Presence with personality, not just a schedule.","Content planning, community management and outcome-focused reporting.","Dormant, off-brand profiles and low engagement."],
+["Creative Content Production","Content people stop scrolling for.","Concepts, scripts, photo and video direction built for how your audience consumes.","Generic visuals and running out of ideas."],
+["Video Editing & Motion Graphics","Rhythm, polish and motion that holds attention.","Short and long-form editing, titles, animated graphics and motion systems.","Unfinished footage and videos that lose viewers early."],
+["Marketing Campaign Development","Big ideas, built to launch and be measured.","Concept, assets, channel plan, launch sequencing and post-campaign analysis.","Launches that fizzle and no learning from past work."],
+["Creative Direction","One consistent vision across everything.","Visual language, tone, art direction and quality review across channels.","Disconnected work and a brand that looks like everyone else."],
+["Brand Communication","Say who you are, and say it well.","Brand story, messaging, tone of voice and visual communication.","Unclear positioning and inconsistent messaging."]];
+$("#svcs").innerHTML=SV.map((s,i)=>`<div class="svc rv"><span style="color:var(--gold);font-size:14px">0${i+1}</span><div><h3>${s[0].replace("&","&amp;")}</h3><small>${s[1]}</small></div><div><p style="margin:0">${s[2]}</p><small>Solves: ${s[3]}</small></div></div>`).join("");
+$("#stats").innerHTML=[["07","Creative disciplines under one roof"],["360°","From strategy to final cut"],["1:1","Direct access to the person doing the work"]].map(s=>`<div class="st rv"><b>${s[0]}</b><span class="dim">${s[1]}</span></div>`).join("");
+$("#pils").innerHTML=[["Understand","We study audiences before making a single asset."],["Connect","Stories that feel human create real connection."],["Create","Strategy, creativity and craft in one hand."],["Measure","Every idea is tied to an outcome we can learn from."]].map((p,i)=>`<div class="card pil rv"><b>0${i+1}</b><h3>${p[0]}</h3><p class="dim" style="margin:0;font-size:14px">${p[1]}</p></div>`).join("");
+
+const A=[["Marketing Mistakes","Why Most Campaigns Fail Quietly","5",["The failure is rarely dramatic. It is usually a missing decision made months earlier: nobody agreed what success looked like.","Define one primary metric before creative work begins, write down your audience assumptions, and review results against those assumptions, not just the numbers.","(Sample article. Replace with your own.)"]],
+["Consumer Psychology","The Psychology of the First Three Seconds","6",["Attention is decided before the message begins. People scroll on autopilot, so something has to break the pattern.","Open a question the viewer wants closed: curiosity beats information.","(Sample article. Replace with your own.)"]],
+["Content Strategy","A Content System, Not a Content Calendar","7",["A calendar tells you when to post. A system tells you what, why and how.","Choose three themes your brand can credibly own, then build repeatable formats that make quality consistent.","(Sample article. Replace with your own.)"]]];
+const CATS=["All","Marketing Secrets","Real Marketing Lessons","Campaign Analysis","Marketing Mistakes","Creative Insights","Content Strategy","Consumer Psychology","Lessons From Experience"];let cat="All";
+function arts(){$("#cats").innerHTML=CATS.map(c=>`<button class="chip" aria-pressed="${c===cat}" data-c="${c}">${c}</button>`).join("");
+const l=A.filter(a=>cat==="All"||a[0]===cat);$("#arts").innerHTML=l.length?l.map(a=>`<details class="card art"><summary><p class="eb">${a[0]} · ${a[2]} min read</p><h3>${a[1]}</h3></summary><div class="b">${a[3].map(p=>`<p>${p}</p>`).join("")}</div></details>`).join(""):'<p class="dim" style="margin-top:26px">No articles in this category yet.</p>'}
+$("#cats").onclick=e=>{const c=e.target.dataset.c;if(c){cat=c;arts()}};arts();
+
+// ---- Interactive brief ----
+const O={goals:["Increase sales","Build brand awareness","Improve social media presence","Generate leads","Launch a new product","Something else"],
+services:SV.map(s=>s[0]),styles:["Minimal & clean","Luxury & refined","Bold & loud","Playful & colourful","Editorial & typographic","Cinematic & moody","Futuristic & techy","Warm & human"],
+age:["13–17","18–24","25–34","35–44","45–54","55+","All ages"],budget:["Under $1k","$1k – $3k","$3k – $8k","$8k – $20k","$20k+","Not sure yet"],time:["As soon as possible","Within a month","In 1–3 months","Flexible"]};
+const T=[["First, who are you?","A quick introduction to you and your business."],["What do you want to achieve?","Pick everything that applies."],["How can we help?","Select every service you need."],["Who are you speaking to?","Describe the people you want to reach."],["How should it feel?","Choose the visual directions that resonate."],["Budget & timing","A rough range is perfect."]];
+let st=0,d={name:"",email:"",brand:"",industry:"",links:"",about:"",goals:[],goalsOther:"",services:[],age:"",loc:"",interests:"",aud:"",styles:[],refs:"",budget:"",time:"",notes:""},er={};
+const chips=(k,list,multi)=>`<div class="chips" style="margin-top:18px">${list.map(x=>`<button type="button" class="chip" data-k="${k}" data-v="${esc(x)}" aria-pressed="${multi?d[k].includes(x):d[k]===x}">${esc(x)}</button>`).join("")}</div>`;
+const f=(k,l,o={})=>`<label>${l}${o.ta?`<textarea rows="${o.ta}" data-i="${k}">${esc(d[k])}</textarea>`:`<input data-i="${k}" type="${o.t||"text"}" value="${esc(d[k])}"${o.ph?` placeholder="${o.ph}"`:""}>`}${er[k]?`<p class="er" role="alert">${er[k]}</p>`:""}</label>`;
+const e=k=>er[k]?`<p class="er" role="alert">${er[k]}</p>`:"";
+function draw(){$("#pb").style.width=st/6*100+"%";const h=`<div class="sin"><p class="eb">0${st+1} / 06</p><h3 tabindex="-1" id="wh">${T[st][0]}</h3><p class="dim" style="margin:0">${T[st][1]}</p>`;let b="";
+if(st==0)b=f("name","Your name")+f("email","Email",{t:"email"})+f("brand","Business or brand name")+f("industry","Industry",{ph:"e.g. Fashion, Real estate, SaaS"})+f("links","Website or social links (optional)",{ph:"instagram.com/yourbrand"})+f("about","Tell us about the business",{ta:4});
+if(st==1)b=chips("goals",O.goals,1)+e("goals")+(d.goals.includes("Something else")?f("goalsOther","Tell us more",{ta:3}):"");
+if(st==2)b=chips("services",O.services,1)+e("services");
+if(st==3)b=`<p style="margin:18px 0 0;font-size:14px">Audience age range</p>${chips("age",O.age)}${e("age")}`+f("loc","Geographic location",{ph:"e.g. Cairo, GCC, worldwide"})+f("interests","Interests")+f("aud","Describe your ideal customer",{ta:4});
+if(st==4)b=chips("styles",O.styles,1)+e("styles")+f("refs","References or inspiration (optional)",{ta:3});
+if(st==5)b=`<p style="margin:18px 0 0;font-size:14px">Budget range</p>${chips("budget",O.budget)}${e("budget")}<p style="margin:18px 0 0;font-size:14px">Timeline</p>${chips("time",O.time)}${e("time")}`+f("notes","Anything else? (optional)",{ta:3});
+$("#ws").innerHTML=h+b+`<div class="nv"><button type="button" class="btn o" id="bk" ${st?"":'style="visibility:hidden"'}>← Back</button><button type="button" class="btn" id="nx">${st==5?"Send my brief":"Continue →"}</button></div></div>`}
+function chk(){er={};const r=d,m=(k,c,t)=>{if(!c)er[k]=t};
+if(st==0){m("name",r.name.trim().length>1,"Enter your name");m("email",/^\S+@\S+\.\S+$/.test(r.email.trim()),"Enter a valid email");m("brand",r.brand.trim(),"Brand name is required");m("industry",r.industry.trim().length>1,"Industry is required");m("about",r.about.trim().length>=20,"Please write at least 20 characters")}
+if(st==1){m("goals",r.goals.length,"Pick at least one goal");if(r.goals.includes("Something else"))m("goalsOther",r.goalsOther.trim(),"Tell us a little about your goal")}
+if(st==2)m("services",r.services.length,"Pick at least one service");
+if(st==3){m("age",r.age.trim(),"Choose or type an age range");m("loc",r.loc.trim(),"Location is required");m("interests",r.interests.trim(),"Interests are required");m("aud",r.aud.trim().length>=10,"Please describe your audience")}
+if(st==4)m("styles",r.styles.length,"Pick at least one direction");
+if(st==5){m("budget",r.budget,"Choose a budget range");m("time",r.time,"Choose a timeline")}
+return!Object.keys(er).length}
+$("#wiz").addEventListener("input",ev=>{const k=ev.target.dataset.i;if(k)d[k]=ev.target.value});
+$("#wiz").addEventListener("click",ev=>{const t=ev.target.closest("button");if(!t)return;
+if(t.dataset.k){const k=t.dataset.k,v=t.dataset.v;if(Array.isArray(d[k]))d[k]=d[k].includes(v)?d[k].filter(x=>x!==v):[...d[k],v];else d[k]=v;delete er[k];const y=scrollY;draw();scrollTo(0,y)}
+else if(t.id=="bk"){er={};st--;draw();$("#wh").focus()}
+else if(t.id=="nx"){if(!chk()){draw();return}if(st<5){st++;draw();$("#wh").focus()}else send()}});
+function summary(){const j=a=>a.join(", ");return`NEW PROJECT BRIEF — Vowera\n\nName: ${d.name}\nEmail: ${d.email}\nBrand: ${d.brand} (${d.industry})\nLinks: ${d.links||"-"}\nAbout: ${d.about}\n\nGoals: ${j(d.goals)}${d.goalsOther?" — "+d.goalsOther:""}\nServices: ${j(d.services)}\n\nAudience: ${d.age} · ${d.loc} · ${d.interests}\n${d.aud}\n\nVisual direction: ${j(d.styles)}\nReferences: ${d.refs||"-"}\nBudget: ${d.budget}\nTimeline: ${d.time}\nNotes: ${d.notes||"-"}`}
+async function send(){const n=$("#nx");n.disabled=true;n.textContent="Sending…";let saved=false;
+try{const c=window.claude&&await claude.use("db");if(c){await c.collection("briefs").doc("b"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)).set({...d,createdAt:Date.now(),status:"new"});saved=true}}catch(_){}
+$("#pb").style.width="100%";const s=summary();
+$("#ws").innerHTML=`<div role="status" style="text-align:center;padding:20px 0"><p class="d" style="font-size:48px;color:var(--gold)">Thank you.</p><p class="dim">${saved?"Your brief has been received.":"Your brief is ready."} We’ll get back to <b style="color:var(--fg)" id="em"></b> soon.</p>${saved?"":'<p class="dim" style="font-size:14px">Online delivery isn’t connected on this page, so please copy your brief and send it to us directly.</p>'}<p style="margin-top:22px"><button class="btn o" id="cp">Copy my brief</button></p></div>`;
+$("#em").textContent=d.email;$("#cp").onclick=async()=>{try{await navigator.clipboard.writeText(s);$("#cp").textContent="Copied ✓"}catch(_){$("#cp").textContent="Copy failed"}}}
+draw();
+const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add("in");io.unobserve(x.target)}}),{threshold:.1});document.querySelectorAll(".rv").forEach(x=>io.observe(x));
+</script>
+</body>
+</html>
