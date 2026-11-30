@@ -405,7 +405,7 @@ SERVICES = [
 # ---------- Static UI strings ----------
 UI = {
  "en": {
-  "nav": [("home","Home"),("services","Services"),("work","Work"),("style-atlas","Style Atlas"),("pulse","Platform Pulse"),("method","Method"),("insights","Insights"),("about","About")],
+  "nav": [("home","Home"),("services","Services"),("work","Work"),("style-atlas","Style Atlas"),("pulse","Platform Pulse"),("lab","Growth Lab"),("method","Method"),("insights","Insights"),("about","About")],
   "cta": "Start a project", "lang_label": "العربية", "skip": "Skip to content",
   "breadcrumb_home": "Home", "services": "Services", "related": "Related services",
   "start_project": "Start your project", "whatsapp": "Chat on WhatsApp",
@@ -418,7 +418,7 @@ UI = {
   "cta_band_h": "Tell us what you want to change.", "cta_band_p": "Six short steps, about five minutes. You’ll hear back from a strategist, not a sales script.",
  },
  "ar": {
-  "nav": [("home","الرئيسية"),("services","خدماتنا"),("work","أعمالنا"),("style-atlas","أطلس الأساليب"),("pulse","نبض المنصات"),("method","المنهج"),("insights","مركز المعرفة"),("about","من نحن")],
+  "nav": [("home","الرئيسية"),("services","خدماتنا"),("work","أعمالنا"),("style-atlas","أطلس الأساليب"),("pulse","نبض المنصات"),("lab","مختبر النمو"),("method","المنهج"),("insights","مركز المعرفة"),("about","من نحن")],
   "cta": "ابدأ مشروعك", "lang_label": "EN", "skip": "انتقل إلى المحتوى",
   "breadcrumb_home": "الرئيسية", "services": "خدماتنا", "related": "خدمات مرتبطة",
   "start_project": "ابدأ مشروعك", "whatsapp": "تواصل عبر واتساب",
@@ -448,6 +448,9 @@ PAGES_META = {
  "pulse": {
   "en": ("Platform Pulse: Latest Facebook, Instagram, TikTok & LinkedIn Updates | VOW-ERA", "What changed on Facebook, Instagram, TikTok, LinkedIn, YouTube, Threads and X — and what each update means for your brand. Updated weekly."),
   "ar": ("نبض المنصات: آخر تحديثات فيسبوك وإنستجرام وتيك توك ولينكدإن | VOW-ERA", "ما الذي تغيّر على فيسبوك وإنستجرام وتيك توك ولينكدإن ويوتيوب وثريدز وX، وماذا يعني كل تحديث لعلامتك. يُحدَّث أسبوعيًا.")},
+ "lab": {
+  "en": ("Growth Lab: Free Brand Audit, Hook Generator & Ad Cost Calculator | VOW-ERA", "Free marketing tools: score your brand on social in 2 minutes, write scroll-stopping video hooks, and calculate what weak content costs your ad budget."),
+  "ar": ("مختبر النمو: تشخيص مجاني للعلامة ومولّد خطّافات وحاسبة تكلفة الإعلانات | VOW-ERA", "أدوات تسويق مجانية: قيّم قوة علامتك على السوشيال في دقيقتين، واكتب خطّافات فيديو توقف التمرير، واحسب ما يكلّفه المحتوى الضعيف من ميزانيتك الإعلانية.")},
  "method": {
   "en": ("The VOW-ERA Method: 12 Stages from Brief to Growth | VOW-ERA", "How we work: a 12-stage method from business intelligence and briefing to production, distribution and retention."),
   "ar": ("منهج VOW-ERA: 12 مرحلة من الإحاطة إلى النموّ | VOW-ERA", "كيف نعمل: منهج من 12 مرحلة يبدأ بذكاء الأعمال والإحاطة وينتهي بالإنتاج والتوزيع والاحتفاظ بالجمهور.")},

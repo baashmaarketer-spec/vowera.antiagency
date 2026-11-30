@@ -1,5 +1,18 @@
 # SEO Changelog — VOW-ERA
 
+## 2026-11-30 — Phase 3: interactive features on the static site
+
+### New page
+- `/en/growth-lab/` and `/ar/growth-lab/` (Growth Lab): Brand X-Ray (8 questions → scored report + radar + WhatsApp hand-off), Hook Lab (6 hook formulas EN/AR), Cost of Cheap Content calculator. Static fallback content + WebApplication JSON-LD; added to nav, footer and sitemap. Tabs deep-link with `#xray`, `#hook`, `#cost`.
+
+### Existing pages
+- Home: Growth Lab teaser and a before/after colour-grade slider (`assets/img/grade-noir.jpg`); Work: grade slider.
+- Style Atlas: moodboard (add up to 6 styles, combined palette, floating bar) that is attached to the brief on the contact page and included in the brief summary.
+- Contact: the brief now ends with a preliminary proposal (recommended method stages, indicative roadmap, moodboard) above the WhatsApp / email / copy buttons.
+- Platform Pulse: “Your week on social” planner — pick industry + platforms → action checklist saved on the device. `updates.js` items now carry `ind` tags (all | food | realestate | beauty | ecom | b2b | creator).
+- Header widened to fit the extra nav item at all desktop widths.
+- New GA4 events: lab_tool, xray_complete, hooks_generated, moodboard_to_brief.
+
 ## 2026-11-30 — Phase 2: static bilingual architecture (branch `seo/phase-2-static-bilingual`)
 
 **Backup:** tag `backup/pre-seo-2026-11-30` → commit `122862f` (original single-file SPA, also kept at `src/legacy/index.html`).

@@ -23,7 +23,7 @@ OTHER = {"en": "ar", "ar": "en"}
 GCC = ["Egypt", "Saudi Arabia", "United Arab Emirates", "Kuwait", "Qatar", "Bahrain", "Oman"]
 
 PATHS = {"home": "", "services": "services/", "work": "work/", "style-atlas": "style-atlas/", "method": "method/",
-         "insights": "insights/", "pulse": "pulse/", "about": "about/", "contact": "contact/", "privacy": "privacy/"}
+         "insights": "insights/", "pulse": "pulse/", "lab": "growth-lab/", "about": "about/", "contact": "contact/", "privacy": "privacy/"}
 for s in SERVICES:
     PATHS["svc:" + s["slug"]] = f"services/{s['slug']}/"
 for _a in ARTICLES:
@@ -70,7 +70,7 @@ def header(lang, key):
 def footer(lang):
     u = UI[lang]
     svc = "".join(f'<li><a href="{a("svc:"+s["slug"], lang)}">{esc(s[lang]["nav"])}</a></li>' for s in SERVICES)
-    comp_keys = ["work", "method", "style-atlas", "pulse", "insights", "about", "contact"]
+    comp_keys = ["work", "method", "style-atlas", "pulse", "lab", "insights", "about", "contact"]
     labels = dict(u["nav"]); labels["contact"] = u["cta"]
     comp = "".join(f'<li><a href="{a(k, lang)}">{esc(labels[k])}</a></li>' for k in comp_keys)
     phones = "".join(f'<li><a href="tel:{p}" data-loc="footer" dir="ltr">{d}</a></li>' for p, d in PHONES)
@@ -219,6 +219,10 @@ def build_home(lang):
     tk = '<section class="sec w"><p class="eb rv">' + ("Platform Pulse" if lang == "en" else "نبض المنصات")
     if tk in s:
         s = s.replace(tk, tk.replace('<section class="sec w">', '<section class="sec w" id="pulse-teaser">'), 1)
+    big = s.find('class="big"'); end = s.find("</section>", big) + len("</section>")
+    s = s[:end] + "\n" + grade_slider(lang) + s[end:]
+    pt = s.find('<section class="sec w" id="pulse-teaser">')
+    s = (s[:pt] + lab_teaser(lang) + "\n" + s[pt:]) if pt >= 0 else s + lab_teaser(lang)
     svc_sec = f'<section class="sec w"><p class="eb rv">{svc_h[0]}</p><h2 class="hd rv">{svc_h[1]}</h2><p class="dim rv lead">{svc_h[2]}</p>{services_grid(lang)}</section>'
     # insert services after the manifesto section (2nd </section>)
     idx = [m.end() for m in re.finditer("</section>", s)]
@@ -370,6 +374,47 @@ def build_insights(lang):
     items = [{"@type": "ListItem", "position": n + 1, "url": url("art:" + ar["slug"], lang, True), "name": ar[lang]["h1"]} for n, ar in enumerate(ARTICLES)]
     return page(lang, "insights", t, d, s + cta_band(lang), crumbs, [{"@type": "ItemList", "itemListElement": items}])
 
+LAB_TOOLS = {
+ "en": [("xray", "Brand X-Ray", "Eight questions, two minutes. Get a scored report on your authority, retention, consistency and pricing power, with the two fixes to make first."),
+        ("hook", "Hook Lab", "Enter your product, audience, result and pain. Get six proven hook formulas written for your brand, with a shooting tip for each."),
+        ("cost", "Cost of Cheap Content", "Enter your ad spend, CPM and 3-second hold rate to see how much budget disappears when viewers scroll past — and what stronger creative recovers.")],
+ "ar": [("xray", "تشخيص العلامة", "ثمانية أسئلة في دقيقتين، وتقرير بالدرجات عن سلطتك واحتفاظك بالمشاهد واتساقك وقوة تسعيرك، مع أول إصلاحين يجب أن تبدأ بهما."),
+        ("hook", "معمل الخطّافات", "اكتب منتجك وجمهورك والنتيجة والمشكلة، واحصل على ست صيغ خطّافات مجرّبة مكتوبة لعلامتك مع نصيحة تصوير لكل واحدة."),
+        ("cost", "تكلفة المحتوى الرخيص", "أدخل إنفاقك الإعلاني وتكلفة الألف ظهور ونسبة البقاء بعد 3 ثوانٍ لتعرف كم يضيع من ميزانيتك حين يتجاوز المشاهدون إعلانك، وكم يستعيده محتوى أقوى.")],
+}
+
+def lab_teaser(lang):
+    h = ("Growth Lab", "Free tools. Strategist-grade answers.", "Try it →") if lang == "en" else ("مختبر النمو", "أدوات مجانية. إجابات بعقل استراتيجي.", "جرّبها ←")
+    cells = "".join(f'<a class="cell" href="{a("lab", lang)}#{k}" style="text-decoration:none;display:block"><span class="num">0{i+1}</span><h3>{esc(n)}</h3><p>{esc(dsc)}</p><p class="eb" style="margin-top:18px">{h[2]}</p></a>' for i, (k, n, dsc) in enumerate(LAB_TOOLS[lang]))
+    return f'<section class="sec w"><p class="eb rv">{h[0]}</p><h2 class="hd rv">{h[1]}</h2><div class="grid g3 rv" style="margin-top:44px">{cells}</div></section>'
+
+def grade_slider(lang):
+    if lang == "en":
+        eb, h, alt, raw, gr, aria, note = "The grade", "Same frame. Different league.", "Graded studio frame", "Raw / log", "VOW-ERA grade", "Compare before and after", "Illustrative grade on a studio still. Drag to compare."
+    else:
+        eb, h, alt, raw, gr, aria, note = "التلوين", "اللقطة نفسها. مستوى مختلف.", "لقطة استوديو بعد التلوين", "خام", "تلوين VOW-ERA", "قارن قبل وبعد", "تلوين توضيحي على لقطة استوديو. اسحب للمقارنة."
+    img = f"{BASE}assets/img/grade-noir.jpg"
+    return (f'<section class="sec w"><p class="eb rv">{eb}</p><h2 class="hd rv">{h}</h2>'
+            f'<div class="ba rv" style="--p:50%"><img src="{img}" alt="{alt}" width="1400" height="1055" loading="lazy" decoding="async"><img class="raw" src="{img}" alt="" aria-hidden="true" width="1400" height="1055" loading="lazy" decoding="async">'
+            f'<span class="bl l">{raw}</span><span class="bl r">{gr}</span><i class="bh"></i><input type="range" min="0" max="100" value="50" data-ba="1" aria-label="{aria}"></div>'
+            f'<p class="dim rv" style="font-size:13px;margin-top:12px">{note}</p></section>')
+
+def build_lab(lang):
+    t, d = PAGES_META["lab"][lang]
+    name = dict(UI[lang]["nav"])["lab"]
+    crumbs = crumbs_for(lang, "lab", name)
+    if lang == "en":
+        h1, lead = "Free tools. Strategist-grade answers.", "Diagnose your brand, write scroll-stopping hooks and see what weak content really costs you. Minutes, not meetings. No sign-up."
+    else:
+        h1, lead = "أدوات مجانية. إجابات بعقل استراتيجي.", "شخّص علامتك، واكتب خطّافات توقف التمرير، واعرف ما يكلّفك المحتوى الضعيف فعلًا. في دقائق، بلا اجتماعات، وبلا تسجيل."
+    fallback = "".join(f'<div class="cell" id="{k}"><h2 style="font-size:24px">{esc(n)}</h2><p>{esc(dsc)}</p></div>' for k, n, dsc in LAB_TOOLS[lang])
+    body = (f'<section class="sec w" style="padding-top:120px">{breadcrumbs_html(crumbs, lang)}<p class="eb">{name}</p><h1 class="hd">{esc(h1)}</h1><p class="dim lead">{esc(lead)}</p></section>\n'
+            f'<section class="sec w" style="padding-top:50px"><div id="lab-root"><div class="grid g3">{fallback}</div></div></section>\n{cta_band(lang)}')
+    extra = [{"@type": "WebApplication", "name": n, "applicationCategory": "BusinessApplication", "operatingSystem": "Any", "inLanguage": lang,
+              "url": url("lab", lang, True) + "#" + k, "description": dsc, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+              "provider": {"@id": SITE + BASE + "#org"}} for k, n, dsc in LAB_TOOLS[lang]]
+    return page(lang, "lab", t, d, body, crumbs, extra)
+
 def build_pulse(lang):
     s = partial(lang, "pulse").replace('style="padding-top:150px"', 'style="padding-top:20px"', 1)
     t, d = PAGES_META["pulse"][lang]
@@ -482,11 +527,12 @@ def main():
         out = {
             "home": build_home(lang),
             "services": build_services_hub(lang),
-            "work": simple_legacy(lang, "work", "work", WORK_EDITS, work_extra(lang)),
+            "work": simple_legacy(lang, "work", "work", WORK_EDITS, grade_slider(lang) + work_extra(lang)),
             "style-atlas": simple_legacy(lang, "style-atlas", "styles", dialog=True),
             "method": simple_legacy(lang, "method", "method"),
             "insights": build_insights(lang),
             "pulse": build_pulse(lang),
+            "lab": build_lab(lang),
             "about": simple_legacy(lang, "about", "about", ABOUT_EDITS, about_extra(lang)),
             "contact": build_contact(lang),
             "privacy": build_privacy(lang),

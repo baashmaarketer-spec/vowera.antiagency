@@ -3,7 +3,7 @@
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let lang="en",page="home";const L=(e,a)=>lang==="ar"?a:e;
 const BASE="/vowera.antiagency/";
-const PMAP={home:"",start:"contact/",contact:"contact/",styles:"style-atlas/","style-atlas":"style-atlas/",capabilities:"services/",services:"services/",intelligence:"insights/",insights:"insights/",work:"work/",method:"method/",about:"about/",privacy:"privacy/",pulse:"pulse/"};
+const PMAP={home:"",start:"contact/",contact:"contact/",styles:"style-atlas/","style-atlas":"style-atlas/",capabilities:"services/",services:"services/",intelligence:"insights/",insights:"insights/",work:"work/",method:"method/",about:"about/",privacy:"privacy/",pulse:"pulse/",lab:"growth-lab/","growth-lab":"growth-lab/"};
 const href=(p,l=lang)=>`${BASE}${l}/${PMAP[p]??(p+"/")}`;
 const WA="201069023767",EMAIL="ziaad.taarek90@gmail.com";
 const CFG=window.VOW_CFG||{};
@@ -35,7 +35,7 @@ if(st==0)b=f("name",L("Your name","اسمك"))+f("email",L("Email","البريد
 if(st==1)b=chips("goals",1)+ee("goals")+(d.goals.includes(5)?f("goalsOther",L("Tell us more","أخبرنا أكثر"),{ta:3}):"");
 if(st==2)b=chips("services",1)+ee("services");
 if(st==3)b=sub(L("Audience age range","الفئة العمرية للجمهور"))+chips("age")+ee("age")+f("loc",L("Geographic location","الموقع الجغرافي"))+f("interests",L("Interests","الاهتمامات"))+f("aud",L("Describe your ideal customer","صِف عميلك المثالي"),{ta:4});
-if(st==4)b=chips("styles",1)+ee("styles")+`<p class="dim" style="margin:14px 0 0;font-size:14px">${L("Want to see more directions? ","تريد رؤية أساليب أكثر؟ ")}<a href="${href("styles")}" style="color:var(--gd)">${L("Browse the Style Atlas","تصفّح أطلس الأساليب")}</a></p>`+f("refs",L("References or inspiration (optional)","مراجع أو مصادر إلهام (اختياري)"),{ta:3});
+if(st==4)b=chips("styles",1)+ee("styles")+mbNote()+`<p class="dim" style="margin:14px 0 0;font-size:14px">${L("Want to see more directions? ","تريد رؤية أساليب أكثر؟ ")}<a href="${href("styles")}" style="color:var(--gd)">${L("Browse the Style Atlas","تصفّح أطلس الأساليب")}</a></p>`+f("refs",L("References or inspiration (optional)","مراجع أو مصادر إلهام (اختياري)"),{ta:3});
 if(st==5)b=sub(L("Budget range","نطاق الميزانية"))+chips("budget")+ee("budget")+sub(L("Timeline","الجدول الزمني"))+chips("time")+ee("time")+f("notes",L("Anything else? (optional)","هل من شيء آخر؟ (اختياري)"),{ta:3});
 w.innerHTML=`<div class="sin"><p class="eb">0${st+1} / 06</p><h3 tabindex="-1" id="wh">${L(TS[st][0],TS[st][1])}</h3><p class="dim" style="margin:0">${L(TS[st][2],TS[st][3])}</p>${b}<div class="nv"><button type="button" class="btn o" id="bk" ${st?"":'style="visibility:hidden"'}>${L("← Back","السابق →")}</button><button type="button" class="btn" id="nx">${st==5?L("Send my brief","أرسل طلبي"):L("Continue →","← متابعة")}</button></div></div>`}
 function chk(){er={};const m=(k,c,e,a)=>{if(!c)er[k]=L(e,a)};
@@ -47,9 +47,9 @@ if(st==4)m("styles",d.styles.length,"Pick at least one direction","اختر ات
 if(st==5){m("budget",d.budget>=0,"Choose a budget range","اختر نطاق ميزانية");m("time",d.time>=0,"Choose a timeline","اختر جدولًا زمنيًا")}
 return!Object.keys(er).length}
 const en=(k,v)=>O[k][v][0];
-function summary(){const j=(k)=>d[k].map(i=>en(k,i)).join(", ");return`NEW PROJECT BRIEF — VOW-ERA (${lang.toUpperCase()})\n\nName: ${d.name}\nEmail: ${d.email}\nBrand: ${d.brand} (${d.industry})\nLinks: ${d.links||"-"}\nAbout: ${d.about}\n\nGoals: ${j("goals")}${d.goalsOther?" — "+d.goalsOther:""}\nCapabilities: ${j("services")}\n\nAudience: ${en("age",d.age)} · ${d.loc} · ${d.interests}\n${d.aud}\n\nVisual direction: ${j("styles")}\nReferences: ${d.refs||"-"}\nBudget: ${en("budget",d.budget)}\nTimeline: ${en("time",d.time)}\nNotes: ${d.notes||"-"}`}
+function summary(){const j=(k)=>d[k].map(i=>en(k,i)).join(", ");return`NEW PROJECT BRIEF — VOW-ERA (${lang.toUpperCase()})\n\nName: ${d.name}\nEmail: ${d.email}\nBrand: ${d.brand} (${d.industry})\nLinks: ${d.links||"-"}\nAbout: ${d.about}\n\nGoals: ${j("goals")}${d.goalsOther?" — "+d.goalsOther:""}\nCapabilities: ${j("services")}\n\nAudience: ${en("age",d.age)} · ${d.loc} · ${d.interests}\n${d.aud}\n\nVisual direction: ${j("styles")}\n${MB.length?"Moodboard: "+MB.map(i=>STY[i][2][0]).join(", ")+"\n":""}References: ${d.refs||"-"}\nBudget: ${en("budget",d.budget)}\nTimeline: ${en("time",d.time)}\nNotes: ${d.notes||"-"}`}
 function done(){$("#pb").style.width="100%";const s=summary(),wa=`https://wa.me/${WA}?text=${encodeURIComponent(s)}`,ml=`mailto:${EMAIL}?subject=${encodeURIComponent("New project brief — "+d.brand)}&body=${encodeURIComponent(s)}`;
-const box=(h,p)=>`<div role="status" style="text-align:center;padding:20px 0"><p class="d" style="font-size:40px;color:var(--gd)">${h}</p><p class="dim">${p}</p><p style="margin-top:22px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><a class="btn" href="${wa}" target="_blank" rel="noopener">${L("Send via WhatsApp","أرسل عبر واتساب")}</a><a class="btn o" href="${ml}">${L("Send by email","أرسل بالبريد")}</a><button class="btn o" id="cp" type="button">${L("Copy my brief","انسخ طلبي")}</button></p></div>`;
+const box=(h,p)=>`<div role="status" class="sin">${proposal()}<div style="text-align:center;padding:30px 0 10px;margin-top:30px;border-top:1px solid var(--ln)"><p class="d" style="font-size:40px;color:var(--gd)">${h}</p><p class="dim">${p}</p><p style="margin-top:22px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><a class="btn" href="${wa}" target="_blank" rel="noopener">${L("Send via WhatsApp","أرسل عبر واتساب")}</a><a class="btn o" href="${ml}">${L("Send by email","أرسل بالبريد")}</a><button class="btn o" id="cp" type="button">${L("Copy my brief","انسخ طلبي")}</button></p></div></div>`;
 const bindCp=()=>{const c=$("#cp");if(c)c.onclick=async()=>{try{await navigator.clipboard.writeText(s);c.textContent=L("Copied ✓","تم النسخ ✓")}catch(_){c.textContent=L("Copy failed","تعذّر النسخ")}}};
 const ok=()=>{$("#ws").innerHTML=box(L("Brief received.","وصلنا طلبك."),L("Thank you — a strategist will reply within one working day. Want a faster answer? Send it on WhatsApp too.","شكرًا لك — سيردّ عليك أحد المخطِّطين خلال يوم عمل. تريد ردًا أسرع؟ أرسله على واتساب أيضًا."));bindCp();track("generate_lead",{method:"brief_form",budget:en("budget",d.budget)})};
 const manual=()=>{$("#ws").innerHTML=box(L("Your brief is ready.","طلبك جاهز."),L("Send it to us on WhatsApp or by email — it’s already written for you.","أرسله إلينا عبر واتساب أو البريد — الطلب مكتوب وجاهز."));bindCp();track("brief_ready",{budget:en("budget",d.budget)})};
@@ -117,14 +117,14 @@ let sf="all";
 const swatch=k=>`<div class="swb"><div class="sw s-${k}" dir="ltr" aria-hidden="true">${SW[k]}</div></div>`;
 const catName=c=>{const x=SCAT.find(s=>s[0]===c);return L(x[1],x[2])};
 const sCard=(s,i)=>`<button type="button" class="sc" data-sx="${i}" data-c="${s[1]}"${sf!=="all"&&s[1]!==sf?" hidden":""}>${swatch(s[0])}<div class="tx"><p class="eb" style="color:var(--dim)">${L(s[3][0],s[3][1])}</p><h3>${L(s[2][0],s[2][1])}</h3><p>${L(s[4][0],s[4][1])}</p><span class="tg">${catName(s[1])}</span></div></button>`;
-function applyF(){document.querySelectorAll(".sc[data-c]").forEach(c=>c.hidden=sf!=="all"&&c.dataset.c!==sf);document.querySelectorAll("[data-sf]").forEach(c=>c.setAttribute("aria-pressed",c.dataset.sf===sf))}
+function applyF(){document.querySelectorAll(".scw[data-c],.sc[data-c]").forEach(c=>c.hidden=sf!=="all"&&c.dataset.c!==sf);document.querySelectorAll("[data-sf]").forEach(c=>c.setAttribute("aria-pressed",c.dataset.sf===sf))}
 function openS(i){const s=STY[i],dl=$("#sd");if(!dl)return;
 $("#sdb").innerHTML=`<div class="sdg">${swatch(s[0])}<div class="sdt"><p class="eb">${L(s[3][0],s[3][1])}</p><h2 class="d" id="sdh" style="font-size:clamp(28px,3.4vw,42px);margin:10px 0 12px">${L(s[2][0],s[2][1])}</h2><p class="dim" style="margin:0 0 22px">${L(s[4][0],s[4][1])}</p>
 <div class="sdr"><p class="eb">${L("Palette","لوحة الألوان")}</p><div class="pal">${s[8].map(c=>`<i style="background:${c}" title="${c}"></i>`).join("")}</div></div>
 <div class="sdr"><p class="eb">${L("Typography & craft","الخطوط والحِرفة")}</p><p>${L(s[5][0],s[5][1])}</p></div>
 <div class="sdr"><p class="eb">${L("Mood","الإحساس")}</p><p>${L(s[6][0],s[6][1])}</p></div>
 <div class="sdr" style="border-bottom:1px solid var(--ln)"><p class="eb">${L("Best for","الأنسب لـ")}</p><p>${L(s[7][0],s[7][1])}</p></div>
-<p style="margin-top:26px"><button type="button" class="btn" data-sty="${i}">${L("Start a project in this direction","ابدأ مشروعك بهذا الأسلوب")}</button></p></div></div>`;
+<p style="margin-top:26px;display:flex;gap:12px;flex-wrap:wrap"><button type="button" class="btn" data-sty="${i}">${L("Start a project in this direction","ابدأ مشروعك بهذا الأسلوب")}</button><button type="button" class="btn o" data-mb="${i}" aria-pressed="${MB.includes(i)}">${MB.includes(i)?L("✓ In your moodboard","✓ في لوحة الإلهام"):L("+ Add to moodboard","+ أضف إلى لوحة الإلهام")}</button></p></div></div>`;
 $("#sdx").setAttribute("aria-label",L("Close","إغلاق"));dl.showModal();$("#sdx").focus()}
 document.addEventListener("click",ev=>{const t=ev.target.closest("button");
 if(ev.target.id==="sd"){ev.target.close();return}
@@ -162,11 +162,160 @@ return `<section class="sec w"><p class="eb rv">${L("Platform Pulse","نبض ا�
 PAGES.pulse=()=>{const P=PU();return `<section class="sec w" style="padding-top:150px"><p class="eb">${L("Platform Pulse","نبض المنصات")}</p><h1 class="hd">${L("What changed on social — and what it means for your brand.","ما الذي تغيّر على السوشيال ميديا، وماذا يعني لعلامتك.")}</h1>
 <p class="dim" style="max-width:660px;margin-top:18px;font-size:17px">${L("Facebook, Instagram, TikTok, LinkedIn, YouTube, Threads and X. Curated every week from official announcements and trusted industry sources, with a strategist’s read on each change.","فيسبوك وإنستجرام وتيك توك ولينكد إن ويوتيوب وثريدز وX. نجمعها كل أسبوع من الإعلانات الرسمية والمصادر المتخصصة الموثوقة، مع قراءة استراتيجية لكل تغيير.")}</p>
 ${P.updated?`<p class="eb" style="margin-top:22px;color:var(--sv)">${L("Last updated","آخر تحديث")}: ${fmtD(P.updated)}</p>`:""}</section>
-<section class="sec w" style="padding-top:50px"><div class="chips" role="group" aria-label="${L("Filter by type","تصفية حسب النوع")}">${PK.map(k=>`<button type="button" class="chip" data-pk="${k[0]}" aria-pressed="${k[0]===pk}">${L(k[1],k[2])}</button>`).join("")}</div>
+<section class="sec w" style="padding-top:50px">${planUI()}</section>
+<section class="sec w" style="padding-top:70px"><p class="eb">${L("All updates by platform","كل التحديثات حسب المنصة")}</p><div class="chips" style="margin-top:14px" role="group" aria-label="${L("Filter by type","تصفية حسب النوع")}">${PK.map(k=>`<button type="button" class="chip" data-pk="${k[0]}" aria-pressed="${k[0]===pk}">${L(k[1],k[2])}</button>`).join("")}</div>
 <div style="margin-top:26px">${P.platforms.map(pBlock).join("")}</div>
 <p class="dim" style="font-size:13px;margin-top:22px;max-width:680px">${L("Rollouts vary by country and account. Items marked as tests may change before a wide launch.","يختلف توقيت الطرح حسب الدولة والحساب، والمزايا التجريبية قد تتغير قبل إطلاقها للجميع.")}</p></section>
 <section class="sec w" style="text-align:center"><div class="hair" style="margin-inline:auto"></div><h2 class="hd" style="margin-inline:auto">${L("Turn platform changes into your advantage.","حوّل تغييرات المنصات إلى ميزة لك.")}</h2><p style="margin-top:34px">${cta("start",L("Start a project","ابدأ مشروعك"))}</p></section>`};
 document.addEventListener("click",ev=>{const t=ev.target.closest("button[data-pk]");if(t){pk=t.dataset.pk;applyK();document.querySelectorAll(".pf").forEach(d=>{if(pk!=="all"&&d.querySelector(`.nc[data-k="${pk}"]`))d.open=true})}});
+
+
+const ST=[["Business Intelligence & Briefing","ذكاء الأعمال والإحاطة","A deep-dive briefing with a strategist to dissect your numbers and your audience’s buying psychology.","جلسة معمّقة مع استراتيجي لتشريح أرقامك وفهم سيكولوجية الشراء لدى جمهورك."],
+["Content Direction & Blueprinting","التوجيه والمخطط الإبداعي","Mapping the creative direction so every post positions you as a market leader.","رسم الاتجاه الإبداعي ليضعك كل منشور في موقع الريادة."],
+["Strategic Brainstorming","العصف الذهني الاستراتيجي","A war room to engineer pattern-breaking concepts that stop the scroll.","غرفة عمليات نصمّم فيها أفكارًا كاسرة للمألوف توقف التمرير."],
+["Milestone Storyboarding","لوحات القصة المرحلية","Concepts become a structured storyboard, so you approve the exact path.","نحوّل الأفكار إلى ستوري بورد منظّم لتعتمد المسار بدقة."],
+["SOP Design & Layouts","تصميم الإجراءات والتخطيط","An operational playbook, a signature feed layout and response templates that convert traffic into sales.","دليل تشغيل وتصميم مميّز للصفحة وقوالب ردود تحوّل الزيارات إلى مبيعات."],
+["Positioning Strategy","استراتيجية التموضع","A premium positioning framework that lets you dictate pricing with zero resistance.","إطار تموضع فاخر يمنحك سلطة التسعير دون مقاومة."],
+["Content Architecture & Calendar","هندسة المحتوى والتقويم","A strict calendar for continuous presence in front of your competitor’s audience.","تقويم صارم لحضور مستمر أمام جمهور منافسيك."],
+["Narrative Extraction & Smart Scripting","استخلاص السرد والكتابة الذكية","Psychology-driven scripts with hooks designed to freeze the viewer’s attention.","نصوص قائمة على علم النفس بخطافات تجمّد انتباه المشاهد."],
+["Cinematic Production","الإنتاج السينمائي","Cinema-grade cameras and lighting for a luxury look that outclasses the feed.","كاميرات وإضاءة بمستوى السينما لمظهر فاخر يتفوّق على كل ما حوله."],
+["Engineered Editing","المونتاج المُهندَس","Post-production built for retention, holding focus to the final second.","مونتاج مصمّم للاحتفاظ بالمشاهد حتى الثانية الأخيرة."],
+["Market & Feed Domination","السيطرة على السوق والخلاصات","Launching content systematically to trigger the algorithms and own your audience’s feeds.","إطلاق المحتوى بنظام يحرّك الخوارزميات ويتصدّر خلاصات جمهورك."],
+["Ad Operations & Optimization","إدارة الإعلانات وتحسينها","Optimized paid campaigns that scale budgets and lock in market dominance.","حملات مدفوعة محسّنة توسّع الميزانيات وترسّخ الهيمنة."]];
+
+// ---- Growth Lab, moodboard, proposal, weekly planner ----
+const waLink=t=>`https://wa.me/${WA}?text=${encodeURIComponent(t)}`;
+const LS={get(k,v){try{const x=localStorage.getItem(k);return x?JSON.parse(x):v}catch(_){return v}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}}};
+const copyBtn=async(b,txt)=>{try{await navigator.clipboard.writeText(txt);b.textContent=L("Copied ✓","تم النسخ ✓")}catch(_){b.textContent=L("Copy failed","تعذّر النسخ")}};
+
+// Brand X-Ray
+const XQ=[
+["c",["How often do you publish?","كم مرة تنشر؟"],[["Rarely","نادرًا"],["A few times a month","عدة مرات في الشهر"],["Weekly","أسبوعيًا"],["3+ times a week","3 مرات أسبوعيًا أو أكثر"]]],
+["c",["Does all your content share one recognisable look?","هل يجمع محتواك كله شكل بصري واحد مميّز؟"],[["No","لا"],["Somewhat","إلى حدٍّ ما"],["Mostly","غالبًا"],["Yes, with brand guidelines","نعم، بدليل هوية واضح"]]],
+["r",["How do most of your videos open?","كيف تبدأ معظم فيديوهاتك؟"],[["Logo or intro","بالشعار أو مقدمة"],["A slow introduction","بتمهيد بطيء"],["Context, then the point","بسياق ثم الفكرة"],["A hook in the first 3 seconds","بخطّاف في أول 3 ثوانٍ"]]],
+["r",["How much of your videos do people watch?","كم يشاهد الناس من فيديوهاتك؟"],[["I don’t know","لا أعرف"],["Under 25%","أقل من 25%"],["25–50%","من 25% إلى 50%"],["Over 50%","أكثر من 50%"]]],
+["a",["Do you show proof: results, numbers, testimonials?","هل تعرض دليلًا: نتائج أو أرقامًا أو آراء عملاء؟"],[["Never","أبدًا"],["Rarely","نادرًا"],["Sometimes","أحيانًا"],["In most content","في معظم المحتوى"]]],
+["a",["Does the founder or team appear on camera with a clear point of view?","هل يظهر المؤسس أو الفريق أمام الكاميرا برأي واضح؟"],[["Never","أبدًا"],["Rarely","نادرًا"],["Sometimes","أحيانًا"],["Regularly","بانتظام"]]],
+["p",["What do clients mostly compare you on?","على أي أساس يقارنك العملاء غالبًا؟"],[["Price only","السعر فقط"],["Price and speed","السعر والسرعة"],["Quality","الجودة"],["They ask for you by name","يطلبونك بالاسم"]]],
+["p",["Does your content explain why you’re worth more?","هل يشرح محتواك لماذا تستحق سعرًا أعلى؟"],[["No","لا"],["Vaguely","بشكل مبهم"],["Partly","جزئيًا"],["Clearly","بوضوح"]]]];
+const XP={a:["Authority","السلطة"],r:["Retention","الاحتفاظ بالمشاهد"],c:["Consistency","الاتساق"],p:["Pricing power","قوة التسعير"]};
+const XR={a:["Put proof on screen: one result, one number or one client voice in every second post, and let the founder speak with a clear opinion.","اعرض الدليل على الشاشة: نتيجة أو رقم أو رأي عميل في منشور من كل اثنين، ودع المؤسس يتحدث برأي واضح."],
+r:["Rebuild your openings: the first three seconds must state the payoff or create tension. Cut logos and slow intros.","أعد بناء البدايات: الثواني الثلاث الأولى يجب أن تعلن الفائدة أو تخلق التوتر. احذف الشعارات والمقدمات البطيئة."],
+c:["Set a publishing rhythm you can keep, and lock a visual system (fonts, colours, framing) so every post is recognisable without the logo.","حدّد إيقاع نشر تستطيع الالتزام به، وثبّت نظامًا بصريًا (خطوط وألوان وتأطير) حتى يُعرف كل منشور دون الشعار."],
+p:["Stop competing on price: show your process, standards and outcomes so the comparison shifts from cost to value.","توقف عن المنافسة بالسعر: اعرض طريقة عملك ومعاييرك ونتائجك لتتحول المقارنة من التكلفة إلى القيمة."]};
+let xa=[];
+function xScore(){const s={a:0,r:0,c:0,p:0};XQ.forEach((q,i)=>s[q[0]]+=xa[i]||0);const pct={};for(const k in s)pct[k]=Math.round(s[k]/6*100);return{pct,total:Math.round(XQ.reduce((t,q,i)=>t+(xa[i]||0),0)/24*100)}}
+function radar(p){const ks=["a","r","c","p"],cx=120,cy=120,R=88,pt=(i,v)=>{const g=-Math.PI/2+i*Math.PI/2;return[(cx+Math.cos(g)*R*v).toFixed(1),(cy+Math.sin(g)*R*v).toFixed(1)]};
+const grid=[.25,.5,.75,1].map(f=>`<polygon points="${ks.map((_,i)=>pt(i,f).join(",")).join(" ")}" fill="none" stroke="rgba(197,199,201,.18)"/>`).join("");
+const poly=ks.map((k,i)=>pt(i,Math.max(.05,p[k]/100)).join(",")).join(" ");
+const lab=ks.map((k,i)=>{const q=pt(i,1.25);return `<text x="${q[0]}" y="${q[1]}" text-anchor="middle" dominant-baseline="middle" fill="#C5C7C9" font-size="11">${esc(L(XP[k][0],XP[k][1]))}</text>`}).join("");
+return `<svg viewBox="-40 -14 320 268" width="100%" style="max-width:380px;display:block;margin-inline:auto" role="img" aria-label="${L("Brand score chart","مخطط نتيجة العلامة")}">${grid}<polygon points="${poly}" fill="rgba(182,154,101,.28)" stroke="#B69A65" stroke-width="2"/>${lab}</svg>`}
+function xText(){const {pct,total}=xScore();return `${L("VOW-ERA Brand X-Ray","تشخيص العلامة — VOW-ERA")}\n${L("Score","النتيجة")}: ${total}/100\n`+Object.keys(XP).map(k=>`${L(XP[k][0],XP[k][1])}: ${pct[k]}%`).join("\n")+`\n\n${L("I’d like to discuss my report.","أريد مناقشة تقريري.")}`}
+function xResult(){const {pct,total}=xScore(),lv=total<40?["Invisible","غير مرئية"]:total<70?["Noticed","ملحوظة"]:total<90?["Respected","محترمة"]:["Dominant","مهيمنة"],low=Object.keys(pct).sort((a,b)=>pct[a]-pct[b]).slice(0,2);
+return `<div class="xr"><div><p class="eb">${L("Your score","نتيجتك")}</p><div class="big" style="font-size:clamp(84px,10vw,130px)">${total}</div><p style="margin:0">${L("Brand status","حالة العلامة")}: <b style="color:var(--gd)">${L(lv[0],lv[1])}</b></p>
+<ul class="old" style="margin-top:16px">${Object.keys(XP).map(k=>`<li><time>${esc(L(XP[k][0],XP[k][1]))}</time><span><span class="meter"><i style="width:${pct[k]}%"></i></span>${pct[k]}%</span></li>`).join("")}</ul></div><div>${radar(pct)}</div></div>
+<p class="eb" style="margin-top:28px">${L("Fix these first","ابدأ بإصلاح هذه")}</p>${low.map(k=>`<div class="imp" style="margin-top:12px"><p class="eb" style="margin:0 0 4px">${esc(L(XP[k][0],XP[k][1]))}</p><p style="margin:0">${esc(L(XR[k][0],XR[k][1]))}</p></div>`).join("")}
+<p style="margin-top:28px;display:flex;gap:12px;flex-wrap:wrap"><a class="btn" href="${waLink(xText())}" target="_blank" rel="noopener">${L("Discuss my report on WhatsApp","ناقش تقريري على واتساب")}</a>${cta("start",L("Start a project","ابدأ مشروعك"),"o")}</p>`}
+const xCount=()=>xa.filter(x=>x!==undefined).length;
+const xWait=()=>`<p class="dim" style="margin-top:24px">${L("Answer all eight to see your report.","أجب عن الأسئلة الثمانية لترى تقريرك.")} (${xCount()}/8)</p>`;
+function xrayUI(){return `<p class="eb">${L("8 questions · 2 minutes","8 أسئلة · دقيقتان")}</p><h2 class="d" style="font-size:clamp(26px,3vw,38px);margin:8px 0 6px">${L("How strong is your brand on social, really?","ما مدى قوة علامتك على السوشيال فعلًا؟")}</h2>
+<div>${XQ.map((q,i)=>`<div class="xqi"><p style="margin:0 0 12px"><span class="num" style="font-size:20px;margin-inline-end:10px">${String(i+1).padStart(2,"0")}</span>${esc(L(q[1][0],q[1][1]))}</p><div class="chips">${q[2].map((o,v)=>`<button type="button" class="chip" data-xq="${i}" data-xv="${v}" aria-pressed="${xa[i]===v}">${esc(L(o[0],o[1]))}</button>`).join("")}</div></div>`).join("")}</div>
+<div id="xres" aria-live="polite">${xCount()===8?xResult():xWait()}</div>`}
+
+// Hook Lab
+const hk={what:"",who:"",result:"",pain:""};
+const HKF=[["what",["Product or topic","المنتج أو الموضوع"],["e.g. Instagram ads","مثال: إعلانات إنستجرام"]],["who",["Audience","الجمهور"],["e.g. restaurant owners","مثال: أصحاب المطاعم"]],["result",["The result they want","النتيجة التي يريدونها"],["e.g. a full house every weekend","مثال: مطعم ممتلئ كل ويكند"]],["pain",["Their mistake or pain","الخطأ أو المشكلة"],["e.g. posting without results","مثال: النشر بلا نتائج"]]];
+const HF=[[["The pattern break","كسر النمط"],"Stop {pain}. Here’s what {who} should do instead.","توقّف عن {pain}. هذا ما يجب أن يفعله {who} بدلًا من ذلك.",["Open on a hard cut or a sudden sound.","ابدأ بقطع مفاجئ أو صوت حاد."]],
+[["The uncomfortable question","السؤال المزعج"],"Why do most {who} never get {result}?","لماذا لا يصل معظم {who} إلى {result}؟",["Look straight into the lens, with no music for the first second.","انظر مباشرة إلى العدسة، وبلا موسيقى في الثانية الأولى."]],
+[["The number","الرقم"],"3 things about {what} nobody tells {who}.","3 أشياء عن {what} لا يخبر بها أحدٌ {who}.",["Put the number on screen in large type.","اكتب الرقم على الشاشة بخط كبير."]],
+[["Before / after","قبل وبعد"],"From {pain} to {result}. Here’s exactly how.","من {pain} إلى {result}. وهذه الطريقة بالضبط.",["Show the ‘before’ frame first, then cut to the ‘after’.","اعرض لقطة «قبل» أولًا ثم اقطع إلى «بعد»."]],
+[["The call-out","النداء المباشر"],"If you’re one of the {who} still {pain}, watch this.","لو كنت من {who} وتعاني من {pain}، هذا الفيديو لك.",["Name the audience in the first word on screen.","اذكر الجمهور في أول كلمة على الشاشة."]],
+[["The costly mistake","الخطأ المكلف"],"The {what} mistake that keeps {who} from {result}.","الخطأ في {what} الذي يحرم {who} من {result}.",["Start mid-sentence, as if the viewer walked in on a secret.","ابدأ من منتصف الجملة كأن المشاهد دخل على سر."]]];
+const hFill=t=>t.replace(/\{(\w+)\}/g,(_,k)=>hk[k].trim());
+const hReady=()=>HKF.every(f=>hk[f[0]].trim());
+const hookOut=()=>hReady()?`<div class="grid g2" style="margin-top:28px">${HF.map((h,i)=>`<div class="cell"><p class="eb">${String(i+1).padStart(2,"0")} · ${esc(L(h[0][0],h[0][1]))}</p><p class="d hk">${esc(hFill(L(h[1],h[2])))}</p><p>${esc(L(h[3][0],h[3][1]))}</p><button type="button" class="btn o" data-hc="${i}" style="margin-top:16px;padding:10px 18px">${L("Copy","انسخ")}</button></div>`).join("")}</div>`:"";
+function hookUI(){return `<p class="eb">${L("6 formulas · instant","6 صيغ · فورًا")}</p><h2 class="d" style="font-size:clamp(26px,3vw,38px);margin:8px 0 6px">${L("Write the first three seconds.","اكتب الثواني الثلاث الأولى.")}</h2><p class="dim" style="margin:0">${L("Six proven hook formulas, filled in for your brand. Pick one, then shoot it.","ست صيغ خطّافات مجرّبة، مكتوبة لعلامتك. اختر واحدة وصوّرها.")}</p>
+<div class="g2f">${HKF.map(f=>`<label>${L(f[1][0],f[1][1])}<input data-hk="${f[0]}" value="${esc(hk[f[0]])}" placeholder="${esc(L(f[2][0],f[2][1]))}"></label>`).join("")}</div>
+<p class="er" id="hke" role="alert" hidden>${L("Fill in all four fields.","املأ الحقول الأربعة.")}</p><p style="margin-top:22px"><button type="button" class="btn" id="hkg">${L("Write my hooks","اكتب الخطّافات")}</button></p><div id="hko">${hookOut()}</div>`}
+
+// Cost of cheap content
+const cc={sp:20000,cpm:60,cur:25,tgt:45,c:"EGP"},CUR=["EGP","USD","SAR","AED"];
+function costOut(){const sp=Math.max(0,+cc.sp||0),cpm=Math.max(.01,+cc.cpm||1),cur=Math.min(100,Math.max(1,+cc.cur||1)),tgt=Math.min(100,Math.max(1,+cc.tgt||1));
+const imp=sp/cpm*1000,hn=imp*cur/100,ht=imp*tgt/100,lost=sp*(1-cur/100),cn=hn?sp/hn:0,ct=ht?sp/ht:0,need=sp*tgt/cur-sp;
+const n=(v,dg=0)=>new Intl.NumberFormat(lang==="ar"?"ar-EG-u-nu-latn":"en-US",{maximumFractionDigits:dg}).format(v),m=v=>`${n(v,Math.abs(v)<10?2:0)} ${cc.c}`;
+const T=(a,b,c)=>`<div class="cell"><p class="eb">${a}</p><p class="d" style="font-size:clamp(26px,3vw,38px);color:var(--wh);margin:10px 0 6px" dir="ltr">${b}</p><p>${c}</p></div>`;
+return `<div class="grid g2" style="margin-top:28px">${T(L("Paid for viewers who scrolled past","دفعته على مشاهدين تجاوزوا الإعلان"),m(lost),L(`${100-cur}% of your audience left in the first 3 seconds.`,`${100-cur}% من جمهورك غادر في أول 3 ثوانٍ.`))}
+${T(L("Cost per engaged view","تكلفة المشاهدة الفعلية"),`${m(cn)} → <span style="color:var(--gd)">${m(ct)}</span>`,L(`Now, and at a ${tgt}% hold rate.`,`الآن، وعند نسبة بقاء ${tgt}%.`))}
+${T(L("Extra engaged views a month","مشاهدات فعلية إضافية شهريًا"),(ht>=hn?"+":"")+n(ht-hn),L("Same budget, stronger first three seconds.","بالميزانية نفسها، مع ثوانٍ أولى أقوى."))}
+${T(L("Budget you’d need today to match it","الميزانية الإضافية التي تحتاجها اليوم لنفس النتيجة"),need>0?"+"+m(need):m(0),L("What weak creative quietly adds to your spend.","ما يضيفه المحتوى الضعيف لإنفاقك بصمت."))}</div>`}
+function costUI(){return `<p class="eb">${L("Calculator","حاسبة")}</p><h2 class="d" style="font-size:clamp(26px,3vw,38px);margin:8px 0 6px">${L("What is weak content really costing you?","كم يكلّفك المحتوى الضعيف فعلًا؟")}</h2><p class="dim" style="margin:0">${L("Every viewer who scrolls past in the first three seconds is budget you paid for and lost.","كل مشاهد يتجاوز إعلانك في أول ثلاث ثوانٍ هو ميزانية دفعتها وخسرتها.")}</p>
+<div class="g4f"><label>${L("Monthly ad spend","الإنفاق الإعلاني الشهري")}<input type="number" min="0" step="100" data-cc="sp" value="${cc.sp}" dir="ltr"></label><label>${L("Currency","العملة")}<select data-cc="c">${CUR.map(c=>`<option${c===cc.c?" selected":""}>${c}</option>`).join("")}</select></label><label>${L("Average CPM","متوسط تكلفة الألف ظهور")}<input type="number" min="1" step="1" data-cc="cpm" value="${cc.cpm}" dir="ltr"></label><label>${L("3-second hold rate now (%)","نسبة البقاء بعد 3 ثوانٍ الآن (%)")}<input type="number" min="1" max="100" data-cc="cur" value="${cc.cur}" dir="ltr"></label></div>
+<label style="margin-top:22px">${L("Target hold rate with stronger creative","نسبة البقاء المستهدفة بمحتوى أقوى")}: <b id="tgv" style="color:var(--gd)">${cc.tgt}%</b><input type="range" min="1" max="100" data-cc="tgt" value="${cc.tgt}" class="rng"></label>
+<div id="cco" aria-live="polite">${costOut()}</div><p class="dim" style="font-size:13px;margin-top:16px">${L("Engaged view = a viewer still watching after the first 3 seconds. A simple model built on your inputs, with the same budget and CPM; real results vary by platform, audience and creative.","المشاهدة الفعلية = مشاهد ما زال يشاهد بعد أول 3 ثوانٍ. نموذج مبسّط يعتمد على أرقامك بنفس الميزانية وتكلفة الألف ظهور، والنتائج الفعلية تختلف حسب المنصة والجمهور والمحتوى.")}</p>`}
+
+// Growth Lab page
+let lt="xray";
+const LT=[["xray","Brand X-Ray","تشخيص العلامة"],["hook","Hook Lab","معمل الخطّافات"],["cost","Cost of Cheap Content","تكلفة المحتوى الرخيص"]];
+const LTD=[["Eight questions. A scored report on your authority, retention, consistency and pricing power.","ثمانية أسئلة، وتقرير بالدرجات عن سلطتك واحتفاظك بالمشاهد واتساقك وقوة تسعيرك."],["Six proven formulas that write the first three seconds of your next video.","ست صيغ مجرّبة تكتب الثواني الثلاث الأولى من فيديوك القادم."],["See how much of your ad budget disappears in the first three seconds.","اعرف كم من ميزانيتك الإعلانية يختفي في أول ثلاث ثوانٍ."]];
+const LTOOL={xray:xrayUI,hook:hookUI,cost:costUI};
+function labUI(){return `<div class="tabs" role="tablist">${LT.map(t=>`<button type="button" role="tab" class="tab" data-lt="${t[0]}" aria-selected="${t[0]===lt}">${L(t[1],t[2])}</button>`).join("")}</div><div id="lt" class="card" role="tabpanel" style="padding:clamp(22px,4vw,40px);margin-top:0">${LTOOL[lt]()}</div>`}
+// Proposal + WhatsApp at the end of the brief
+const SVC_ST=[[1,2,3,7,8,9],[0,5,4],[6,7,9,10],[0,1,2,3,4,5,6,7,8,9,10,11],[0,1,2,3,4,5,6,7,8,9,10,11],[0,5,1]];
+const PH=[[["Discovery & briefing","الاكتشاف والإحاطة"],["Week 1","الأسبوع 1"]],[["Direction & blueprint","التوجيه والمخطط"],["Weeks 2–3","الأسبوعان 2–3"]],[["Production","الإنتاج"],["Weeks 3–6","الأسابيع 3–6"]],[["Launch & optimisation","الإطلاق والتحسين"],["Ongoing","مستمر"]]];
+const KICK=[["Kick-off within a week","البدء خلال أسبوع"],["Kick-off within the month","البدء خلال الشهر"],["Kick-off in 1–3 months","البدء خلال 1–3 أشهر"],["Kick-off on your schedule","البدء حسب جدولك"]];
+function scope(){const s=new Set([0]);d.services.forEach(i=>(SVC_ST[i]||[]).forEach(x=>s.add(x)));return[...s].sort((a,b)=>a-b)}
+
+// Moodboard
+let MB=LS.get("vw_mb",[]).filter(i=>i>=0&&i<STY.length);
+const styName=i=>L(STY[i][2][0],STY[i][2][1]);
+const mbCount=n=>lang==="ar"?(n===1?"أسلوب واحد":n===2?"أسلوبان":`${n} أساليب`):`${n} style${n>1?"s":""}`;
+const mbBtn=i=>`<button type="button" class="mbt" data-mb="${i}" aria-pressed="${MB.includes(i)}">${MB.includes(i)?"✓":"+"} ${L("Moodboard","لوحة الإلهام")}</button>`;
+const mbNote=()=>MB.length?`<div class="card" style="margin-top:18px;padding:16px 18px"><p class="eb" style="margin:0 0 10px">${L("Moodboard attached","لوحة الإلهام مرفقة")}</p><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${MB.map(i=>`<span class="mbs s-${STY[i][0]}"></span><span style="font-size:14px;margin-inline-end:10px">${esc(styName(i))}</span>`).join("")}</div></div>`:"";
+function togMB(i){MB=MB.includes(i)?MB.filter(x=>x!==i):[...MB,i].slice(-6);LS.set("vw_mb",MB);updMB()}
+function updMB(){document.querySelectorAll("[data-mb]").forEach(b=>{const on=MB.includes(+b.dataset.mb);b.setAttribute("aria-pressed",on);b.textContent=b.classList.contains("mbt")?(on?"✓ ":"+ ")+L("Moodboard","لوحة الإلهام"):(on?L("✓ In your moodboard","✓ في لوحة الإلهام"):L("+ Add to moodboard","+ أضف إلى لوحة الإلهام"))});
+const bar=$("#mbar");if(!bar)return;const show=MB.length>0&&(page==="style-atlas"||page==="contact");bar.hidden=!show;document.body.classList.toggle("mbon",show);
+if(show)bar.innerHTML=`<div class="w" style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:space-between"><div style="display:flex;align-items:center;gap:8px">${MB.map(i=>`<span class="mbs s-${STY[i][0]}"></span>`).join("")}<span style="margin-inline-start:6px;font-size:14px">${L("Moodboard","لوحة الإلهام")} · ${mbCount(MB.length)}</span></div><div style="display:flex;gap:10px"><button type="button" class="btn o" data-mbview="1" style="padding:10px 18px">${L("View","عرض")}</button>${page!=="contact"?`<button type="button" class="btn" data-mbuse="1" style="padding:10px 18px">${L("Use in my brief","استخدمها في طلبي")}</button>`:""}</div></div>`}
+function openMB(){const dl=$("#sd");if(!dl)return;const pal=[...new Set(MB.flatMap(i=>STY[i][8]))].slice(0,10);
+$("#sdb").innerHTML=`<div class="sdt"><p class="eb">${L("Your moodboard","لوحة الإلهام")}</p><h2 class="d" id="sdh" style="font-size:clamp(26px,3vw,38px);margin:10px 0 18px">${L("The look you’re after","الشكل الذي تبحث عنه")}</h2>${MB.length?`<div class="mbg">${MB.map(i=>`<div>${swatch(STY[i][0])}<p style="margin:8px 0 0;font-size:14px">${esc(styName(i))}</p></div>`).join("")}</div>
+<div class="sdr" style="margin-top:18px"><p class="eb">${L("Combined palette","لوحة الألوان المجمّعة")}</p><div class="pal">${pal.map(c=>`<i style="background:${c}" title="${c}"></i>`).join("")}</div></div>
+<p style="margin-top:22px;display:flex;gap:12px;flex-wrap:wrap"><button type="button" class="btn" data-mbuse="1">${L("Use in my brief","استخدمها في طلبي")}</button><button type="button" class="btn o" data-mbclr="1">${L("Clear moodboard","امسح اللوحة")}</button></p>`:`<p class="dim">${L("Your moodboard is empty. Add styles from the Style Atlas.","لوحة الإلهام فارغة. أضف أساليب من أطلس الأساليب.")}</p>`}</div>`;
+$("#sdx").setAttribute("aria-label",L("Close","إغلاق"));if(!dl.open)dl.showModal();$("#sdx").focus()}
+
+// Weekly planner (Platform Pulse)
+const IND=[["food","Food & cafés","مطاعم ومقاهٍ"],["realestate","Real estate","عقارات"],["beauty","Beauty & fashion","تجميل وأزياء"],["ecom","E-commerce","تجارة إلكترونية"],["b2b","B2B & services","خدمات وشركات"],["creator","Personal brand","علامة شخصية"]];
+let pi=LS.get("vw_pi","food"),pp=LS.get("vw_pp",null);const doneMap=LS.get("vw_done",{});
+const pKey=(p,u)=>p.id+"|"+u.d+"|"+u.t[0].slice(0,40);
+function planOut(){const P=PU(),rows=[];P.platforms.filter(p=>pp.includes(p.id)).forEach(p=>p.new.forEach(u=>{if(!u.ind||u.ind.includes("all")||u.ind.includes(pi))rows.push([p,u])}));rows.sort((a,b)=>byDate(a[1],b[1]));
+if(!rows.length)return `<p class="dim" style="margin-top:20px">${L("Pick at least one platform.","اختر منصة واحدة على الأقل.")}</p>`;const dn=rows.filter(([p,u])=>doneMap[pKey(p,u)]).length;
+return `<p class="eb" style="margin-top:26px">${L("Your action list","قائمة مهامك")} · ${dn}/${rows.length}</p><ul class="todo">${rows.map(([p,u])=>{const k=pKey(p,u);return `<li><label><input type="checkbox" data-pc="${esc(k)}"${doneMap[k]?" checked":""}>${glyph(p).replace('class="gl"','class="gl sm"')}<span><b>${esc(L(u.i[0],u.i[1]))}</b><small class="dim">${esc(L(p.name[0],p.name[1]))} · ${esc(L(u.t[0],u.t[1]))} · ${fmtD(u.d)}</small></span></label></li>`}).join("")}</ul>`}
+function planUI(){const P=PU();if(!pp)pp=P.platforms.map(p=>p.id);return `<div class="card" id="plan" style="padding:clamp(22px,4vw,36px)"><p class="eb">${L("Your week on social","أسبوعك على السوشيال")}</p><h2 class="d" style="font-size:clamp(24px,2.8vw,36px);margin:8px 0 6px">${L("Turn the latest changes into your to-do list.","حوّل آخر التغييرات إلى قائمة مهامك.")}</h2><p class="dim" style="margin:0">${L("Choose your industry and the platforms you use. Your ticks are saved on this device.","اختر مجالك والمنصات التي تستخدمها. علاماتك تُحفظ على هذا الجهاز.")}</p>
+<p class="eb" style="margin-top:22px;color:var(--sv)">${L("Industry","المجال")}</p><div class="chips" style="margin-top:8px">${IND.map(x=>`<button type="button" class="chip" data-pi="${x[0]}" aria-pressed="${x[0]===pi}">${L(x[1],x[2])}</button>`).join("")}</div>
+<p class="eb" style="margin-top:18px;color:var(--sv)">${L("Platforms","المنصات")}</p><div class="chips" style="margin-top:8px">${P.platforms.map(p=>`<button type="button" class="chip" data-pp="${p.id}" aria-pressed="${pp.includes(p.id)}">${esc(L(p.name[0],p.name[1]))}</button>`).join("")}</div>
+<div id="ppo" aria-live="polite">${planOut()}</div></div>`}
+
+// Events
+document.addEventListener("click",ev=>{const g=ev.target.closest("[data-go]");if(g)lt=g.dataset.go;
+const t=ev.target.closest("button");if(!t)return;const ds=t.dataset;
+if(ds.xq!==undefined){const i=+ds.xq,v=+ds.xv;xa[i]=v;t.parentElement.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b===t));const r=$("#xres");const was=r.querySelector(".xr");r.innerHTML=xCount()===8?xResult():xWait();if(!was&&xCount()===8)track("xray_complete",{score:xScore().total});if(!was&&xCount()===8)r.scrollIntoView({behavior:"smooth",block:"start"});return}
+if(ds.lt){lt=ds.lt;track("lab_tool",{tool:lt});try{history.replaceState(null,"","#"+lt)}catch(_){}document.querySelectorAll("[data-lt]").forEach(b=>b.setAttribute("aria-selected",b===t));$("#lt").innerHTML=LTOOL[lt]();return}
+if(t.id==="hkg"){const ok=hReady();if(ok)track("hooks_generated");$("#hke").hidden=ok;$("#hko").innerHTML=hookOut();return}
+if(ds.hc!==undefined){const h=HF[+ds.hc];copyBtn(t,hFill(L(h[1],h[2])));return}
+if(ds.mb!==undefined){togMB(+ds.mb);return}
+if(ds.mbview){openMB();return}
+if(ds.mbclr){MB=[];LS.set("vw_mb",MB);updMB();openMB();return}
+if(ds.mbuse){const dl=$("#sd");if(dl&&dl.open)dl.close();track("moodboard_to_brief",{count:MB.length});location.href=href("contact");return}
+if(ds.pi){pi=ds.pi;LS.set("vw_pi",pi);document.querySelectorAll("[data-pi]").forEach(b=>b.setAttribute("aria-pressed",b===t));$("#ppo").innerHTML=planOut();return}
+if(ds.pp){pp=pp.includes(ds.pp)?pp.filter(x=>x!==ds.pp):[...pp,ds.pp];LS.set("vw_pp",pp);t.setAttribute("aria-pressed",pp.includes(ds.pp));$("#ppo").innerHTML=planOut();return}});
+document.addEventListener("input",ev=>{const e=ev.target,ds=e.dataset||{};
+if(ds.hk){hk[ds.hk]=e.value;return}
+if(ds.cc){cc[ds.cc]=e.value;if(ds.cc==="tgt")$("#tgv").textContent=e.value+"%";$("#cco").innerHTML=costOut();return}
+if(ds.ba){e.closest(".ba").style.setProperty("--p",e.value+"%")}});
+document.addEventListener("change",ev=>{const k=ev.target.dataset&&ev.target.dataset.pc;if(k===undefined)return;if(ev.target.checked)doneMap[k]=1;else delete doneMap[k];LS.set("vw_done",doneMap);const p=$("#ppo").querySelector(".eb");if(p){const all=$("#ppo").querySelectorAll("[data-pc]"),c=[...all].filter(x=>x.checked).length;p.textContent=`${L("Your action list","قائمة مهامك")} · ${c}/${all.length}`}});
+
+function proposal(){const sc=scope();return `<p class="eb">${L("Your preliminary proposal","العرض المبدئي")}</p><h3 tabindex="-1" id="wh">${esc(L("A growth plan for ","خطة نموّ لـ ")+d.brand)}</h3><p class="dim" style="margin:0">${L("Indicative only. We confirm scope, timing and investment after a short briefing call.","مبدئي فقط. نؤكد النطاق والتوقيت والاستثمار بعد مكالمة إحاطة قصيرة.")}</p>
+<p class="eb" style="margin-top:26px">${L("Recommended stages","المراحل المقترحة")}</p><div class="chips" style="margin-top:10px">${sc.map(i=>`<span class="chip" style="cursor:default">${String(i+1).padStart(2,"0")} · ${esc(L(ST[i][0],ST[i][1]))}</span>`).join("")}</div>
+<p class="eb" style="margin-top:26px">${L("Indicative roadmap","خارطة طريق مبدئية")} · ${esc(L(...(KICK[d.time]||KICK[3])))}</p><div class="grid g4 m12" style="margin-top:10px">${PH.map((p,i)=>`<div class="cell" style="padding:18px"><span class="num" style="font-size:28px">0${i+1}</span><h3 style="font-size:16px;margin:6px 0 4px">${esc(L(p[0][0],p[0][1]))}</h3><p>${esc(L(p[1][0],p[1][1]))}</p></div>`).join("")}</div>
+${MB.length?`<p class="eb" style="margin-top:26px">${L("Your moodboard","لوحة الإلهام")}</p><p style="margin:6px 0 0">${esc(MB.map(styName).join(" · "))}</p>`:""}`}
 
 
 // ---- Static-site init (replaces the old hash router) ----
@@ -176,7 +325,11 @@ if(page==="pulse"&&$("#pulse-root")&&window.PULSE){$("#pulse-root").innerHTML=PA
 if($("#pulse-teaser")&&window.PULSE){const t=pulseTeaser();if(t){const w=document.createElement("div");w.innerHTML=t;const n=w.firstElementChild;n.id="pulse-teaser";$("#pulse-teaser").replaceWith(n)}}
 const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add("in");io.unobserve(x.target)}}),{threshold:.1});
 document.querySelectorAll(".rv").forEach(x=>io.observe(x));
+if($("#lab-root")){const h=location.hash.slice(1);if(LTOOL[h])lt=h;$("#lab-root").innerHTML=labUI()}
+if(page==="style-atlas"){document.querySelectorAll(".sa>.sc[data-sx]").forEach(b=>{const w=document.createElement("div");w.className="scw";w.dataset.c=b.dataset.c;if(b.hidden)w.hidden=true;b.removeAttribute("data-c");b.hidden=false;b.replaceWith(w);w.appendChild(b);w.insertAdjacentHTML("beforeend",mbBtn(+b.dataset.sx))})}
+if(page==="style-atlas"||page==="contact"){const b=document.createElement("div");b.id="mbar";b.hidden=true;document.body.appendChild(b)}
 if($("#ws"))draw();
+updMB();
 document.addEventListener("click",ev=>{const a=ev.target.closest("a");if(!a)return;const h=a.getAttribute("href")||"";
 if(h.startsWith("https://wa.me"))track("whatsapp_click",{link_location:a.dataset.loc||"body"});
 else if(h.startsWith("tel:"))track("phone_click",{link_location:a.dataset.loc||"body"});
