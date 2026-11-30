@@ -7,6 +7,7 @@ Output: /en/**, /ar/**, /index.html (language chooser), /404.html, /sitemap.xml
 """
 import json, os, re, html, datetime
 from content import SERVICES, UI, PAGES_META
+from articles import ARTICLES
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://baashmaarketer-spec.github.io"
@@ -25,6 +26,8 @@ PATHS = {"home": "", "services": "services/", "work": "work/", "style-atlas": "s
          "insights": "insights/", "pulse": "pulse/", "about": "about/", "contact": "contact/", "privacy": "privacy/"}
 for s in SERVICES:
     PATHS["svc:" + s["slug"]] = f"services/{s['slug']}/"
+for _a in ARTICLES:
+    PATHS["art:" + _a["slug"]] = f"insights/{_a['slug']}/"
 LEGACY = {"home": "home", "work": "work", "styles": "style-atlas", "capabilities": "services", "method": "method",
           "intelligence": "insights", "pulse": "pulse", "about": "about", "start": "contact"}
 
@@ -55,7 +58,7 @@ def header(lang, key):
     u = UI[lang]
     items = []
     for k, label in u["nav"]:
-        cur = ' aria-current="page"' if (k == key or (k == "services" and key.startswith("svc:"))) else ""
+        cur = ' aria-current="page"' if (k == key or (k == "services" and key.startswith("svc:")) or (k == "insights" and key.startswith("art:"))) else ""
         items.append(f'<a href="{a(k, lang)}"{cur}>{esc(label)}</a>')
     o = OTHER[lang]
     items.append(f'<a class="lang" href="{url(key, o)}" hreflang="{o}" lang="{o}">{u["lang_label"]}</a>')
@@ -161,7 +164,7 @@ def page(lang, key, title, desc, body, crumbs=None, extra_ld=None, robots="index
 <script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments)}}gtag("js",new Date());gtag("config","{GA_ID}");window.VOW_CFG={{formEndpoint:{json.dumps(FORM_ENDPOINT)}}};</script>
 {upd}<script defer src="{BASE}assets/js/site.js"></script>
 </head>
-<body data-page="{key.replace("svc:","svc-")}">
+<body data-page="{key.replace("svc:","svc-").replace("art:","art-")}">
 {header(lang, key)}
 <main id="app" tabindex="-1" style="outline:0">
 {body}
@@ -177,6 +180,8 @@ def crumbs_for(lang, key, name):
     c = [(UI[lang]["breadcrumb_home"], url("home", lang))]
     if key.startswith("svc:"):
         c.append((UI[lang]["services"], url("services", lang)))
+    if key.startswith("art:"):
+        c.append((dict(UI[lang]["nav"])["insights"], url("insights", lang)))
     if key != "home":
         c.append((name, url(key, lang)))
     return c
@@ -246,6 +251,8 @@ def build_service(lang, s):
     crumbs = crumbs_for(lang, key, t["nav"])
     inc = "".join(f'<div class="cell"><h3 style="font-size:22px">{esc(x)}</h3><p>{esc(y)}</p></div>' for x, y in t["inc"])
     how = "".join(f'<div class="cell"><span class="num">{i+1:02d}</span><h3 style="font-size:21px">{esc(x)}</h3><p>{esc(y)}</p></div>' for i, (x, y) in enumerate(t["how"]))
+    rel = [ar for ar in ARTICLES if ar["service"] == s["slug"]]
+    rel_art = (f'<section class="sec w"><p class="eb rv">{"اقرأ أيضًا" if lang=="ar" else "Read next"}</p><p class="rv" style="font-size:20px;margin-top:10px">' + "".join(f'<a href="{a("art:"+ar["slug"], lang)}" style="color:var(--gd)">{esc(ar[lang]["h1"])}</a><br>' for ar in rel) + "</p></section>") if rel else ""
     faq = "".join(f'<details><summary>{esc(q)}</summary><p>{esc(ans)}</p></details>' for q, ans in t["faq"])
     body = f'''<section class="sec w" style="padding-top:120px">{breadcrumbs_html(crumbs, lang)}<p class="eb">{esc(t["eb"])}</p><h1 class="hd">{esc(t["h1"])}</h1><p class="dim lead">{esc(t["intro"])}</p>
 <p style="margin-top:34px;display:flex;gap:14px;flex-wrap:wrap"><a class="btn" href="{a("contact", lang)}">{esc(UI[lang]["start_project"])}</a><a class="btn o" href="https://wa.me/{WA}" target="_blank" rel="noopener" data-loc="service_hero">{esc(UI[lang]["whatsapp"])}</a></p></section>
@@ -254,7 +261,7 @@ def build_service(lang, s):
 <section class="sec w"><div class="split rv"><div><h2 class="hd" style="font-size:clamp(24px,3vw,36px)">{esc(t["fit_h"])}</h2><div class="hair"></div><p class="dim">{esc(t["fit"])}</p></div>
 <div><h2 class="hd" style="font-size:clamp(24px,3vw,36px)">{esc(t["price_h"])}</h2><div class="hair"></div><p class="dim">{esc(t["price"])}</p></div></div></section>
 <section class="sec w faq"><h2 class="hd rv" style="font-size:clamp(26px,3.4vw,42px);margin-bottom:28px">{esc(UI[lang]["faq"])}</h2>{faq}</section>
-<section class="sec w"><p class="eb rv">{esc(UI[lang]["related"])}</p>{services_grid(lang, exclude=s["slug"])}</section>
+{rel_art}<section class="sec w"><p class="eb rv">{esc(UI[lang]["related"])}</p>{services_grid(lang, exclude=s["slug"])}</section>
 {cta_band(lang)}'''
     extra = [
         {"@type": "Service", "@id": url(key, lang, True) + "#service", "name": t["nav"], "serviceType": SERVICES[[x["slug"] for x in SERVICES].index(s["slug"])]["en"]["nav"],
@@ -309,6 +316,59 @@ def work_extra(lang):
         note = "نحافظ على سرية أسماء العملاء. نشارك الأعمال الكاملة وتفاصيل المشاريع عند الطلب."
     cells = "".join(f'<div class="cell"><h3 style="font-size:21px">{esc(x)}</h3><p>{esc(y)}</p></div>' for x, y in items)
     return f'<section class="sec w"><h2 class="hd rv" style="font-size:clamp(26px,3.4vw,42px)">{h}</h2><div class="grid g3 rv" style="margin-top:36px">{cells}</div><p class="dim rv" style="margin-top:22px;font-size:14px">{note}</p></section>'
+
+
+def article_cards(lang, exclude=None):
+    cells = []
+    for ar in ARTICLES:
+        if ar["slug"] == exclude:
+            continue
+        t = ar[lang]
+        cells.append(f'<a class="cell svc-link" href="{a("art:"+ar["slug"], lang)}"><p class="eb" style="margin:0 0 10px">{esc(t["eb"])}</p><h3 style="font-size:22px">{esc(t["h1"])}</h3><p>{esc(t["desc"])}</p><span class="go">{"اقرأ المقال ←" if lang=="ar" else "Read the article →"}</span></a>')
+    if not cells:
+        return ""
+    return f'<div class="grid g2 rv" style="margin-top:36px">{"".join(cells)}</div>'
+
+def render_blocks(lang, blocks):
+    out = []
+    for kind, val in blocks:
+        if kind == "h2": out.append(f"<h2>{esc(val)}</h2>")
+        elif kind == "p": out.append(f"<p>{esc(val)}</p>")
+        elif kind in ("ul", "ol"): out.append(f"<{kind}>" + "".join(f"<li>{esc(x)}</li>" for x in val) + f"</{kind}>")
+        elif kind == "cta":
+            s = next(x for x in SERVICES if x["slug"] == val)
+            out.append(f'<div class="band" style="text-align:start;margin-top:44px"><p class="eb" style="margin:0 0 10px">{esc(UI[lang]["related"])}</p><h3 style="font-size:26px;margin:0 0 10px"><a href="{a("svc:"+val, lang)}" style="text-decoration:none">{esc(s[lang]["nav"])}</a></h3><p class="dim" style="margin:0 0 22px">{esc(s[lang]["desc"])}</p><p style="display:flex;gap:12px;flex-wrap:wrap;margin:0"><a class="btn" href="{a("contact", lang)}">{esc(UI[lang]["start_project"])}</a><a class="btn o" href="https://wa.me/{WA}" target="_blank" rel="noopener" data-loc="article_cta">{esc(UI[lang]["whatsapp"])}</a></p></div>')
+    return "".join(out)
+
+def build_article(lang, ar):
+    t = ar[lang]; key = "art:" + ar["slug"]
+    crumbs = crumbs_for(lang, key, t["h1"])
+    text = " ".join(v if isinstance(v, str) else " ".join(v) for k, v in t["body"] if k != "cta")
+    mins = max(1, round(len(text.split()) / 200))
+    ar_m = {1: "دقيقة واحدة", 2: "دقيقتان"}.get(mins, f"{mins} دقائق" if mins <= 10 else f"{mins} دقيقة")
+    meta = (f'نُشر في {ar["date"]} · {ar_m} قراءة · فريق VOW-ERA' if lang == "ar" else f'Published {ar["date"]} · {mins} min read · VOW-ERA team')
+    more = article_cards(lang, exclude=ar["slug"])
+    more_sec = f'<section class="sec w"><p class="eb rv">{"مقالات أخرى" if lang=="ar" else "More insights"}</p>{more}</section>' if more else ""
+    body = f'''<article class="sec w" style="padding-top:120px">{breadcrumbs_html(crumbs, lang)}<p class="eb">{esc(t["eb"])}</p><h1 class="hd" style="font-size:clamp(30px,4.2vw,54px)">{esc(t["h1"])}</h1>
+<p class="dim" style="font-size:13px;margin-top:16px"><time datetime="{ar["date"]}">{meta}</time></p>
+<div class="prose" style="margin-top:26px"><p style="font-size:19px;color:var(--wh)">{esc(t["lead"])}</p>{render_blocks(lang, t["body"])}</div></article>
+{more_sec}'''
+    extra = [{"@type": "BlogPosting", "@id": url(key, lang, True) + "#article", "headline": t["h1"], "description": t["desc"], "inLanguage": lang,
+              "datePublished": ar["date"], "dateModified": ar["date"], "mainEntityOfPage": {"@id": url(key, lang, True) + "#webpage"},
+              "author": {"@id": SITE + BASE + "#org"}, "publisher": {"@id": SITE + BASE + "#org"},
+              "image": SITE + BASE + f"assets/img/og-{lang}.png", "about": {"@id": url("svc:" + ar["service"], lang, True) + "#service"}}]
+    return page(lang, key, t["title"], t["desc"], body + cta_band(lang), crumbs, extra)
+
+def build_insights(lang):
+    s = partial(lang, "intelligence").replace('<details class="art rv">', '<details class="art rv" open>')
+    t, d = PAGES_META["insights"][lang]
+    crumbs = crumbs_for(lang, "insights", dict(UI[lang]["nav"])["insights"])
+    s = s.replace('style="padding-top:150px">', f'style="padding-top:120px">{breadcrumbs_html(crumbs, lang)}', 1)
+    h = ("المقالات" if lang == "ar" else "Articles"); h2 = ("أفكار قصيرة" if lang == "ar" else "Short takes")
+    i = s.find("</section>") + len("</section>")
+    s = s[:i] + f'<section class="sec w" style="padding-top:70px"><p class="eb rv">{h}</p>{article_cards(lang)}</section><section class="sec w" style="padding-top:80px"><p class="eb rv" style="margin-bottom:0">{h2}</p></section>' + s[i:]
+    items = [{"@type": "ListItem", "position": n + 1, "url": url("art:" + ar["slug"], lang, True), "name": ar[lang]["h1"]} for n, ar in enumerate(ARTICLES)]
+    return page(lang, "insights", t, d, s + cta_band(lang), crumbs, [{"@type": "ItemList", "itemListElement": items}])
 
 def build_pulse(lang):
     s = partial(lang, "pulse").replace('style="padding-top:150px"', 'style="padding-top:20px"', 1)
@@ -425,7 +485,7 @@ def main():
             "work": simple_legacy(lang, "work", "work", WORK_EDITS, work_extra(lang)),
             "style-atlas": simple_legacy(lang, "style-atlas", "styles", dialog=True),
             "method": simple_legacy(lang, "method", "method"),
-            "insights": simple_legacy(lang, "insights", "intelligence", INSIGHTS_EDITS),
+            "insights": build_insights(lang),
             "pulse": build_pulse(lang),
             "about": simple_legacy(lang, "about", "about", ABOUT_EDITS, about_extra(lang)),
             "contact": build_contact(lang),
@@ -433,6 +493,8 @@ def main():
         }
         for s in SERVICES:
             out["svc:" + s["slug"]] = build_service(lang, s)
+        for ar in ARTICLES:
+            out["art:" + ar["slug"]] = build_article(lang, ar)
         for k, h in out.items():
             write(f"{lang}/{PATHS[k]}index.html", h)
         keys = list(out.keys())
