@@ -52,6 +52,6 @@
 - Search Console: URL-prefix property verified (HTML file); `sitemap.xml` submitted.
 - Lead capture live: Apps Script "VOW-ERA Lead Capture" (baashmaarketer@gmail.com) → Sheet "VOW-ERA Leads" + email to ziaad.taarek90@gmail.com. Endpoint set in `build/build.py` (FORM_ENDPOINT). Test row verified in the sheet.
 
-## 2026-11-30 — Insights articles (branch `seo/insights-articles`, awaiting approval)
+## 2026-11-30 — Insights articles (published to main 1c8e7fd after owner approval)
 - New articles (EN/AR): `/insights/social-media-management-pricing/`, `/insights/new-product-marketing-plan/` — BlogPosting schema, breadcrumbs, related-service CTA.
 - Insights hub lists articles; service pages link to their related article ("Read next"); sitemap now 36 URLs.
