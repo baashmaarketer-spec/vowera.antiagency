@@ -20,6 +20,7 @@ EMAIL = "ziaad.taarek90@gmail.com"
 TODAY = datetime.date.today().isoformat()
 LANGS = ["en", "ar"]
 OTHER = {"en": "ar", "ar": "en"}
+SOCIAL = [("Instagram", "https://www.instagram.com/vowera901.eg/"), ("TikTok", "https://www.tiktok.com/@vowera901.eg"), ("Facebook", "https://www.facebook.com/share/1CMZQKHsdW/")]
 GCC = ["Egypt", "Saudi Arabia", "United Arab Emirates", "Kuwait", "Qatar", "Bahrain", "Oman"]
 
 PATHS = {"home": "", "services": "services/", "work": "work/", "style-atlas": "style-atlas/", "method": "method/",
@@ -78,7 +79,7 @@ def footer(lang):
 <div>{logo_html(lang, a("home", lang))}<p class="dim" style="font-size:14px;margin-top:18px;max-width:320px">{esc(u["foot_tag"])}</p><p class="eb" style="margin-top:10px">{"امتلك نموّك" if lang=="ar" else "Own your growth"}</p></div>
 <div><h2>{esc(u["foot_services"])}</h2><ul>{svc}</ul></div>
 <div><h2>{esc(u["foot_company"])}</h2><ul>{comp}</ul></div>
-<div><h2>{esc(u["foot_contact"])}</h2><ul>{phones}<li><a href="https://wa.me/{WA}" data-loc="footer" rel="noopener" target="_blank">{esc(u["whatsapp"])}</a></li><li><a href="mailto:{EMAIL}" data-loc="footer" dir="ltr">{EMAIL}</a></li></ul></div>
+<div><h2>{esc(u["foot_contact"])}</h2><ul>{phones}<li><a href="https://wa.me/{WA}" data-loc="footer" rel="noopener" target="_blank">{esc(u["whatsapp"])}</a></li><li><a href="mailto:{EMAIL}" data-loc="footer" dir="ltr">{EMAIL}</a></li>{"".join(f'<li><a href="{u}" target="_blank" rel="noopener me" data-loc="footer_social">{n}</a></li>' for n, u in SOCIAL)}</ul></div>
 </div>
 <p class="dim" style="font-size:13px;margin-top:40px">{esc(u["areas"])}</p>
 <p class="dim" style="font-size:12px;margin-top:14px;display:flex;gap:18px;flex-wrap:wrap"><span>{esc(u["rights"])}</span><a href="{a("privacy", lang)}" style="color:inherit">{esc(u["privacy"])}</a><span>{esc(u["promise"])}</span></p>
@@ -95,7 +96,9 @@ def org_graph(lang):
                     {"@type": "PostalAddress", "addressLocality": "Mansoura", "addressRegion": "Dakahlia", "addressCountry": "EG"}],
         "areaServed": [{"@type": "Country", "name": c} for c in GCC],
         "contactPoint": [{"@type": "ContactPoint", "telephone": PHONES[1][0], "contactType": "sales", "availableLanguage": ["Arabic", "English"], "areaServed": ["EG", "SA", "AE", "KW", "QA", "BH", "OM"]}],
-        "knowsLanguage": ["ar", "en"],
+        "knowsLanguage": ["ar", "en"], "foundingDate": "2020",
+        "numberOfEmployees": {"@type": "QuantitativeValue", "value": 8},
+        "sameAs": [u for _, u in SOCIAL],
     }
 
 def jsonld(lang, key, title, desc, crumbs, extra=None):
