@@ -30,7 +30,7 @@ a{color:inherit}
 header{position:sticky;top:env(safe-area-inset-top,0px);z-index:40;background:rgba(9,10,11,.82);backdrop-filter:blur(14px);border-bottom:1px solid var(--ln)}
 header .w{display:flex;align-items:center;justify-content:space-between;height:68px;gap:16px}
 .lg{display:flex;align-items:center;gap:12px;text-decoration:none}.lg .s{height:34px;width:auto}.lg .m{height:13px;width:auto;opacity:.92}
-nav{display:flex;gap:22px;align-items:center;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+nav{display:flex;gap:17px;align-items:center;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase}
 [dir=rtl] nav{font-size:14px}
 nav a{text-decoration:none;color:var(--dim);transition:.25s;white-space:nowrap}nav a:hover,nav a[aria-current=page]{color:var(--wh)}
 .lang{border:1px solid var(--ln);border-radius:99px;padding:6px 14px}
@@ -225,6 +225,28 @@ footer .vt{font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var
 .s-clay .b{right:14%;top:28%;width:26%;aspect-ratio:1;border-radius:50%;background:#ffd36b;box-shadow:inset -8px -10px 16px #e0a92e,inset 8px 10px 16px #fff0c2,10px 16px 24px #8aa3d066;animation-delay:.7s}
 .s-clay .c{left:40%;bottom:9%;width:32%;height:17%;border-radius:99px;background:#8fe3c8;box-shadow:inset -6px -8px 14px #4fbf9c,inset 6px 8px 14px #d2fff0,8px 12px 20px #8aa3d066;animation-delay:1.4s}
 @keyframes fb{50%{transform:translateY(-6px)}}
+/* ---- Platform Pulse ---- */
+.pf{border:1px solid var(--ln);background:var(--ch);margin-top:12px}
+.pf summary{display:flex;align-items:center;gap:18px;padding:22px 26px;cursor:pointer;list-style:none}
+.pf summary::-webkit-details-marker{display:none}
+.pf summary:hover h2{color:var(--gd)}
+.pf h2{font-size:28px;letter-spacing:.05em;text-transform:uppercase;transition:color .25s}[dir=rtl] .pf h2{font-size:22px;text-transform:none}
+.gl{width:46px;height:46px;border-radius:50%;display:inline-grid;place-items:center;font:700 15px Manrope,sans-serif;color:#090a0b;flex:none;letter-spacing:0}
+.gl.sm{width:22px;height:22px;font-size:9px}
+.pf .meta{margin-inline-start:auto;display:flex;gap:14px;align-items:center}
+.nb{font:600 10px Manrope,sans-serif;letter-spacing:.16em;text-transform:uppercase;background:var(--gd);color:var(--bk);padding:4px 9px}[dir=rtl] .nb{font:600 12px "IBM Plex Sans Arabic",sans-serif}
+.chev{font:300 28px/1 Manrope,sans-serif;color:var(--gd);transition:transform .3s}.pf[open] .chev{transform:rotate(45deg)}
+.pbd{padding:0 26px 30px;border-top:1px solid var(--ln)}
+.old{list-style:none;margin:8px 0 0;padding:0}
+.old li{display:flex;gap:18px;padding:10px 0;border-bottom:1px dashed var(--ln);font-size:14px;color:var(--dim)}
+.old time{flex:none;width:130px;color:var(--sv)}
+.nu{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:14px}
+.nc{border:1px solid var(--ln);background:var(--bk);padding:26px}
+.nc[hidden]{display:none}
+.nc h3{font-size:24px;margin:12px 0 10px}[dir=rtl] .nc h3{font-size:19px}
+.imp{margin-top:16px;border-inline-start:2px solid var(--gd);padding-inline-start:14px;font-size:15px}
+.src{font-size:12px;color:var(--gd);text-decoration:none;letter-spacing:.1em}.src:hover{text-decoration:underline}
+@media(max-width:900px){.nu{grid-template-columns:1fr}.old li{flex-direction:column;gap:2px}.pf summary{padding:18px}.pbd{padding:0 18px 24px}.pf h2{font-size:22px}}
 </style>
 </head>
 <body>
@@ -234,12 +256,13 @@ footer .vt{font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var
 <footer><div class="w" id="ft"></div></footer>
 <dialog id="sd" aria-labelledby="sdh"><button id="sdx" type="button" aria-label="Close">✕</button><div id="sdb"></div></dialog>
 
+<script src="updates.js"></script>
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let lang="en",page="home";const L=(e,a)=>lang==="ar"?a:e;
-const PG=["home","work","styles","capabilities","method","intelligence","about","start"];
-const NAV=[["home","Home","الرئيسية"],["work","The Work","أعمالنا"],["styles","Style Atlas","أطلس الأساليب"],["capabilities","Capabilities","قدراتنا"],["method","The Method","المنهج"],["intelligence","Intelligence Hub","مركز المعرفة"],["about","About","من نحن"]];
-const TT={home:["The Anti-Agency. Media Disrupters.","نقيض الوكالات التقليدية. مُغيّرو قواعد الإعلام."],work:["The Work","أعمالنا"],styles:["Style Atlas","أطلس الأساليب"],capabilities:["Capabilities","قدراتنا"],method:["The VOW-ERA Method","منهج VOW-ERA"],intelligence:["Intelligence Hub","مركز المعرفة"],about:["About","من نحن"],start:["Start a Project","ابدأ مشروعك"]};
+const PG=["home","work","styles","pulse","capabilities","method","intelligence","about","start"];
+const NAV=[["home","Home","الرئيسية"],["work","The Work","أعمالنا"],["styles","Style Atlas","أطلس الأساليب"],["pulse","Platform Pulse","نبض المنصات"],["capabilities","Capabilities","قدراتنا"],["method","The Method","المنهج"],["intelligence","Intelligence Hub","مركز المعرفة"],["about","About","من نحن"]];
+const TT={home:["The Anti-Agency. Media Disrupters.","نقيض الوكالات التقليدية. مُغيّرو قواعد الإعلام."],work:["The Work","أعمالنا"],styles:["Style Atlas","أطلس الأساليب"],pulse:["Platform Pulse","نبض المنصات"],capabilities:["Capabilities","قدراتنا"],method:["The VOW-ERA Method","منهج VOW-ERA"],intelligence:["Intelligence Hub","مركز المعرفة"],about:["About","من نحن"],start:["Start a Project","ابدأ مشروعك"]};
 const href=(p,l=lang)=>`#${l}-${p}`;
 const vt=()=>L("VOW TO SUMMIT — AN UNENDING COMMITMENT","عهدٌ نحو القمة — التزامٌ لا ينتهي");
 const cta=(p,t,c="")=>`<a class="btn ${c}" href="${href(p)}">${t}</a>`;
@@ -292,6 +315,7 @@ home:()=>hero()+`
 <p class="dim">${L("Cinematic narrative power, multiplied by a real-world value offer, then fueled by smart ad budgets. That is how a campaign stops being noise and starts dominating the market.","قوة السرد السينمائي مضروبة في عرض قيمة حقيقي، ثم مدعومة بميزانيات إعلانية ذكية. هكذا تتحوّل الحملة من ضجيج إلى هيمنة على السوق.")}</p><p style="margin-top:28px">${cta("work",L("See the work","شاهد الأعمال"),"o")}</p></div></div></section>
 <section class="sec w"><p class="eb rv">${L("The Arsenal","الترسانة")}</p><h2 class="hd rv">${L("Four weapons. One ecosystem.","أربعة أسلحة. منظومة واحدة.")}</h2>
 <div class="grid g2 rv" style="margin-top:44px">${ARS.map((a,i)=>`<a class="cell" href="${href("capabilities")}" style="text-decoration:none"><span class="num">0${i+1}</span><h3>${L(a[0],a[1])}</h3><p>${L(a[2],a[3])}</p></a>`).join("")}</div></section>
+${pulseTeaser()}
 ${atlasTeaser()}
 <section class="sec w"><p class="eb rv">${L("The VOW-ERA Method","منهج VOW-ERA")}</p><h2 class="hd rv">${L("Twelve stages from briefing to feed domination.","اثنتا عشرة مرحلة من الإحاطة إلى السيطرة على الخلاصات.")}</h2><p style="margin-top:34px" class="rv">${cta("method",L("Explore our method","اكتشف منهجنا"))}</p></section>
 <section class="sec w" style="text-align:center"><div class="hair" style="margin-inline:auto"></div><h2 class="hd rv" style="margin-inline:auto">${L("The summit is not the end. It’s the standard.","القمة ليست النهاية. إنها المعيار.")}</h2>
@@ -444,6 +468,40 @@ if(t.dataset.sf){sf=t.dataset.sf;applyF();return}
 if(t.dataset.sx){openS(+t.dataset.sx);return}
 if(t.id==="sdx"){$("#sd").close();return}
 if(t.dataset.sty){const s=STY[+t.dataset.sty],tag=`Style Atlas: ${s[2][0]}`;if(!d.refs.includes(tag))d.refs=d.refs?`${tag}\n${d.refs}`:tag;$("#sd").close();location.hash=href("start")}});
+
+
+// ---- Platform Pulse ----
+const PK=[["all","All updates","كل التحديثات"],["algo","Algorithm","الخوارزمية"],["ads","Ads","الإعلانات"],["feat","New features","مزايا جديدة"],["policy","Policy","السياسات"]];
+let pk="all";
+const PU=()=>window.PULSE&&window.PULSE.platforms?window.PULSE:{updated:"",platforms:[]};
+const dKey=d=>d.length===7?d+"-01":d;
+function fmtD(d){if(!d)return"";const p=d.split("-").map(Number),dt=new Date(Date.UTC(p[0],p[1]-1,p[2]||1));const o=d.length===7?{month:"long",year:"numeric",timeZone:"UTC"}:{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"};try{return new Intl.DateTimeFormat(lang==="ar"?"ar-EG-u-nu-latn":"en-GB",o).format(dt)}catch(_){return d}}
+const isNew=d=>d.length===10&&(Date.now()-Date.parse(d+"T00:00:00Z"))<15*864e5&&Date.parse(d+"T00:00:00Z")<=Date.now()+864e5;
+const kName=k=>{const x=PK.find(p=>p[0]===k);return x?L(x[1],x[2]):k};
+const glyph=p=>`<span class="gl" style="background:${p.c}" aria-hidden="true">${esc(p.g)}</span>`;
+const byDate=(a,b)=>dKey(b.d).localeCompare(dKey(a.d));
+function pCard(u){return `<article class="nc" data-k="${u.k}"${pk!=="all"&&u.k!==pk?" hidden":""}><p class="eb" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><time datetime="${u.d}">${fmtD(u.d)}</time><span class="tg" style="margin:0">${kName(u.k)}</span>${isNew(u.d)?`<span class="nb">${L("New","جديد")}</span>`:""}</p>
+<h3>${esc(L(u.t[0],u.t[1]))}</h3><p class="dim" style="margin:0">${esc(L(u.w[0],u.w[1]))}</p>
+<div class="imp"><p class="eb" style="margin:0 0 4px">${L("What it means for your brand","ماذا يعني لعلامتك؟")}</p><p style="margin:0">${esc(L(u.i[0],u.i[1]))}</p></div>
+${u.s?`<p style="margin:16px 0 0"><a class="src" href="${esc(u.s)}" target="_blank" rel="noopener noreferrer">${L("Source ↗","المصدر ↗")}</a></p>`:""}</article>`}
+function pBlock(p){const nw=[...p.new].sort(byDate),od=[...p.old].sort(byDate),fresh=nw.filter(u=>isNew(u.d)).length,last=nw[0]?nw[0].d:"";
+return `<details class="pf rv" id="pf-${p.id}"><summary>${glyph(p)}<div><h2>${esc(L(p.name[0],p.name[1]))}</h2><p class="dim" style="margin:2px 0 0;font-size:13px">${L("Latest update","آخر تحديث")}: ${fmtD(last)}</p></div>
+<span class="meta">${fresh?`<span class="nb">${fresh} ${L("new","جديد")}</span>`:""}<span class="chev" aria-hidden="true">+</span></span></summary>
+<div class="pbd"><p class="eb" style="margin-top:6px">${L("Earlier updates — in brief","التحديثات السابقة — باختصار")}</p><ul class="old">${od.map(o=>`<li><time datetime="${o.d}">${fmtD(o.d)}</time><span>${esc(L(o.t[0],o.t[1]))}</span></li>`).join("")}</ul>
+<p class="eb" style="margin-top:34px;color:var(--wh)">${L("What’s new","الجديد")}</p><div class="nu">${nw.map(pCard).join("")}</div><p class="nx dim" style="font-size:14px;margin:14px 0 0"${pk==="all"||nw.some(u=>u.k===pk)?" hidden":""}>${L("No updates of this type in this period.","لا توجد تحديثات من هذا النوع في هذه الفترة.")}</p></div></details>`}
+function applyK(){document.querySelectorAll(".nc[data-k]").forEach(c=>c.hidden=pk!=="all"&&c.dataset.k!==pk);document.querySelectorAll(".pf").forEach(d=>{const e=d.querySelector(".nx");if(e)e.hidden=!!d.querySelector(".nc:not([hidden])")});document.querySelectorAll("[data-pk]").forEach(c=>c.setAttribute("aria-pressed",c.dataset.pk===pk))}
+function pulseTeaser(){const P=PU(),all=[];P.platforms.forEach(p=>p.new.forEach(u=>all.push([p,u])));all.sort((a,b)=>byDate(a[1],b[1]));const top=all.slice(0,3);if(!top.length)return"";
+return `<section class="sec w"><p class="eb rv">${L("Platform Pulse","نبض المنصات")}</p><h2 class="hd rv">${L("Know the change before your competitors do.","اعرف التغيير قبل منافسيك.")}</h2>
+<div class="grid g3 rv" style="margin-top:44px">${top.map(([p,u])=>`<a class="cell" href="${href("pulse")}" style="text-decoration:none;display:block"><p class="eb" style="display:flex;gap:10px;align-items:center">${glyph(p).replace('class="gl"','class="gl sm"')}${esc(L(p.name[0],p.name[1]))} · ${fmtD(u.d)}</p><h3 style="font-size:20px">${esc(L(u.t[0],u.t[1]))}</h3><p>${esc(L(u.i[0],u.i[1]))}</p></a>`).join("")}</div>
+<p style="margin-top:34px" class="rv">${cta("pulse",L("See every platform update","شاهد كل تحديثات المنصات"),"o")}</p></section>`}
+PAGES.pulse=()=>{const P=PU();return `<section class="sec w" style="padding-top:150px"><p class="eb">${L("Platform Pulse","نبض المنصات")}</p><h1 class="hd">${L("What changed on social — and what it means for your brand.","ما الذي تغيّر على السوشيال ميديا، وماذا يعني لعلامتك.")}</h1>
+<p class="dim" style="max-width:660px;margin-top:18px;font-size:17px">${L("Facebook, Instagram, TikTok, LinkedIn, YouTube, Threads and X. Curated every week from official announcements and trusted industry sources, with a strategist’s read on each change.","فيسبوك وإنستجرام وتيك توك ولينكد إن ويوتيوب وثريدز وX. نجمعها كل أسبوع من الإعلانات الرسمية والمصادر المتخصصة الموثوقة، مع قراءة استراتيجية لكل تغيير.")}</p>
+${P.updated?`<p class="eb" style="margin-top:22px;color:var(--sv)">${L("Last updated","آخر تحديث")}: ${fmtD(P.updated)}</p>`:""}</section>
+<section class="sec w" style="padding-top:50px"><div class="chips" role="group" aria-label="${L("Filter by type","تصفية حسب النوع")}">${PK.map(k=>`<button type="button" class="chip" data-pk="${k[0]}" aria-pressed="${k[0]===pk}">${L(k[1],k[2])}</button>`).join("")}</div>
+<div style="margin-top:26px">${P.platforms.map(pBlock).join("")}</div>
+<p class="dim" style="font-size:13px;margin-top:22px;max-width:680px">${L("Rollouts vary by country and account. Items marked as tests may change before a wide launch.","يختلف توقيت الطرح حسب الدولة والحساب، والمزايا التجريبية قد تتغير قبل إطلاقها للجميع.")}</p></section>
+<section class="sec w" style="text-align:center"><div class="hair" style="margin-inline:auto"></div><h2 class="hd" style="margin-inline:auto">${L("Turn platform changes into your advantage.","حوّل تغييرات المنصات إلى ميزة لك.")}</h2><p style="margin-top:34px">${cta("start",L("Start a project","ابدأ مشروعك"))}</p></section>`};
+document.addEventListener("click",ev=>{const t=ev.target.closest("button[data-pk]");if(t){pk=t.dataset.pk;applyK();document.querySelectorAll(".pf").forEach(d=>{if(pk!=="all"&&d.querySelector(`.nc[data-k="${pk}"]`))d.open=true})}});
 
 // ---- Router / shell ----
 const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add("in");io.unobserve(x.target)}}),{threshold:.1});
