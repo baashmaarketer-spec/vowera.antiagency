@@ -1,0 +1,447 @@
+# -*- coding: utf-8 -*-
+"""
+VOW-ERA static site builder (stdlib only).
+Usage:  python3 build/build.py
+Inputs: build/content.py (copy), src/partials/{en,ar}/*.html (sections extracted from the legacy SPA)
+Output: /en/**, /ar/**, /index.html (language chooser), /404.html, /sitemap.xml
+"""
+import json, os, re, html, datetime
+from content import SERVICES, UI, PAGES_META
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SITE = "https://baashmaarketer-spec.github.io"
+BASE = "/vowera.antiagency/"
+GA_ID = "G-B8SKQ9HHPZ"
+FORM_ENDPOINT = ""          # Google Apps Script web-app URL (tools/lead-capture.gs). Empty = WhatsApp/email fallback.
+WA = "201069023767"
+PHONES = [("+201069027959", "+20 10 6902 7959"), ("+201069023767", "+20 10 6902 3767")]
+EMAIL = "ziaad.taarek90@gmail.com"
+TODAY = datetime.date.today().isoformat()
+LANGS = ["en", "ar"]
+OTHER = {"en": "ar", "ar": "en"}
+GCC = ["Egypt", "Saudi Arabia", "United Arab Emirates", "Kuwait", "Qatar", "Bahrain", "Oman"]
+
+PATHS = {"home": "", "services": "services/", "work": "work/", "style-atlas": "style-atlas/", "method": "method/",
+         "insights": "insights/", "pulse": "pulse/", "about": "about/", "contact": "contact/", "privacy": "privacy/"}
+for s in SERVICES:
+    PATHS["svc:" + s["slug"]] = f"services/{s['slug']}/"
+LEGACY = {"home": "home", "work": "work", "styles": "style-atlas", "capabilities": "services", "method": "method",
+          "intelligence": "insights", "pulse": "pulse", "about": "about", "start": "contact"}
+
+def url(key, lang, absolute=False):
+    p = f"{BASE}{lang}/{PATHS[key]}"
+    return SITE + p if absolute else p
+
+def a(key, lang):
+    return url(key, lang)
+
+def esc(s):
+    return html.escape(s, quote=True)
+
+def partial(lang, name):
+    s = open(os.path.join(ROOT, "src/partials", lang, name + ".html"), encoding="utf-8").read()
+    s = re.sub(r'href="#(en|ar)-([a-z]+)"', lambda m: f'href="{url(LEGACY.get(m.group(2), "home"), m.group(1))}"', s)
+    s = s.replace('class="btn "', 'class="btn"')
+    return s
+
+WA_SVG = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3C9 3 3.3 8.6 3.3 15.6c0 2.4.7 4.7 1.9 6.7L3 29l6.9-2.1c1.9 1 4 1.6 6.1 1.6 7 0 12.7-5.7 12.7-12.7S23 3 16 3zm0 23.2c-1.9 0-3.8-.5-5.4-1.5l-.4-.2-4.1 1.2 1.3-4-.3-.4c-1.1-1.7-1.7-3.7-1.7-5.7C5.4 9.8 10.2 5.1 16 5.1s10.6 4.7 10.6 10.5S21.8 26.2 16 26.2zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1c-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.2s0-.5.1-.6l.5-.6c.2-.2.2-.4.3-.6s0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4s-1.2 1.1-1.2 2.8 1.2 3.2 1.4 3.5c.2.2 2.4 3.6 5.7 5 .8.3 1.4.5 1.9.7.8.3 1.5.2 2.1.1.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.2-.3-.3-.6-.4z"/></svg>'
+
+def logo_html(lang, href):
+    return (f'<a class="lg" href="{href}" aria-label="VOW-ERA — {UI[lang]["breadcrumb_home"]}">'
+            f'<picture><source srcset="{BASE}assets/img/logo-mark.webp" type="image/webp"><img class="s" src="{BASE}assets/img/logo-mark.png" width="59" height="34" alt=""></picture>'
+            f'<picture><source srcset="{BASE}assets/img/logo-word.webp" type="image/webp"><img class="m" src="{BASE}assets/img/logo-word.png" width="130" height="13" alt="VOW-ERA"></picture></a>')
+
+def header(lang, key):
+    u = UI[lang]
+    items = []
+    for k, label in u["nav"]:
+        cur = ' aria-current="page"' if (k == key or (k == "services" and key.startswith("svc:"))) else ""
+        items.append(f'<a href="{a(k, lang)}"{cur}>{esc(label)}</a>')
+    o = OTHER[lang]
+    items.append(f'<a class="lang" href="{url(key, o)}" hreflang="{o}" lang="{o}">{u["lang_label"]}</a>')
+    items.append(f'<a class="btn" href="{a("contact", lang)}">{esc(u["cta"])}</a>')
+    return (f'<a class="skip" href="#app">{esc(u["skip"])}</a><header><div class="w">{logo_html(lang, a("home", lang))}'
+            f'<button id="mb" type="button" aria-label="{"القائمة" if lang=="ar" else "Menu"}" aria-expanded="false" aria-controls="nv">≡</button>'
+            f'<nav id="nv" aria-label="{"التنقل الرئيسي" if lang=="ar" else "Main"}">{"".join(items)}</nav></div></header>')
+
+def footer(lang):
+    u = UI[lang]
+    svc = "".join(f'<li><a href="{a("svc:"+s["slug"], lang)}">{esc(s[lang]["nav"])}</a></li>' for s in SERVICES)
+    comp_keys = ["work", "method", "style-atlas", "pulse", "insights", "about", "contact"]
+    labels = dict(u["nav"]); labels["contact"] = u["cta"]
+    comp = "".join(f'<li><a href="{a(k, lang)}">{esc(labels[k])}</a></li>' for k in comp_keys)
+    phones = "".join(f'<li><a href="tel:{p}" data-loc="footer" dir="ltr">{d}</a></li>' for p, d in PHONES)
+    return f'''<footer><div class="w"><div class="fgrid">
+<div>{logo_html(lang, a("home", lang))}<p class="dim" style="font-size:14px;margin-top:18px;max-width:320px">{esc(u["foot_tag"])}</p><p class="eb" style="margin-top:10px">{"امتلك نموّك" if lang=="ar" else "Own your growth"}</p></div>
+<div><h2>{esc(u["foot_services"])}</h2><ul>{svc}</ul></div>
+<div><h2>{esc(u["foot_company"])}</h2><ul>{comp}</ul></div>
+<div><h2>{esc(u["foot_contact"])}</h2><ul>{phones}<li><a href="https://wa.me/{WA}" data-loc="footer" rel="noopener" target="_blank">{esc(u["whatsapp"])}</a></li><li><a href="mailto:{EMAIL}" data-loc="footer" dir="ltr">{EMAIL}</a></li></ul></div>
+</div>
+<p class="dim" style="font-size:13px;margin-top:40px">{esc(u["areas"])}</p>
+<p class="dim" style="font-size:12px;margin-top:14px;display:flex;gap:18px;flex-wrap:wrap"><span>{esc(u["rights"])}</span><a href="{a("privacy", lang)}" style="color:inherit">{esc(u["privacy"])}</a><span>{esc(u["promise"])}</span></p>
+</div></footer>
+<a class="wa-fab" href="https://wa.me/{WA}" target="_blank" rel="noopener" data-loc="floating" aria-label="{esc(u["whatsapp"])}">{WA_SVG}</a>'''
+
+def org_graph(lang):
+    home = url("home", "en", True)
+    return {
+        "@type": ["Organization", "ProfessionalService"], "@id": SITE + BASE + "#org", "name": "VOW-ERA",
+        "url": SITE + BASE, "logo": SITE + BASE + "assets/img/icon-512.png", "image": SITE + BASE + f"assets/img/og-{lang}.png",
+        "slogan": "Own your growth", "email": EMAIL, "telephone": PHONES[0][0],
+        "address": [{"@type": "PostalAddress", "addressLocality": "New Cairo", "addressRegion": "Cairo", "addressCountry": "EG"},
+                    {"@type": "PostalAddress", "addressLocality": "Mansoura", "addressRegion": "Dakahlia", "addressCountry": "EG"}],
+        "areaServed": [{"@type": "Country", "name": c} for c in GCC],
+        "contactPoint": [{"@type": "ContactPoint", "telephone": PHONES[1][0], "contactType": "sales", "availableLanguage": ["Arabic", "English"], "areaServed": ["EG", "SA", "AE", "KW", "QA", "BH", "OM"]}],
+        "knowsLanguage": ["ar", "en"],
+    }
+
+def jsonld(lang, key, title, desc, crumbs, extra=None):
+    page_url = url(key, lang, True)
+    graph = [
+        {"@type": "WebSite", "@id": SITE + BASE + "#website", "url": SITE + BASE, "name": "VOW-ERA", "inLanguage": ["ar", "en"], "publisher": {"@id": SITE + BASE + "#org"}},
+        org_graph(lang),
+        {"@type": "WebPage", "@id": page_url + "#webpage", "url": page_url, "name": title, "description": desc, "inLanguage": lang,
+         "isPartOf": {"@id": SITE + BASE + "#website"}, "about": {"@id": SITE + BASE + "#org"}},
+    ]
+    if crumbs:
+        graph.append({"@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": i + 1, "name": n, "item": SITE + u} for i, (n, u) in enumerate(crumbs)]})
+    if extra:
+        graph.extend(extra)
+    return '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False) + "</script>"
+
+def breadcrumbs_html(crumbs, lang):
+    if not crumbs or len(crumbs) < 2:
+        return ""
+    lis = []
+    for i, (n, u) in enumerate(crumbs):
+        if i == len(crumbs) - 1:
+            lis.append(f'<li aria-current="page">{esc(n)}</li>')
+        else:
+            lis.append(f'<li><a href="{u}">{esc(n)}</a></li>')
+    return f'<nav aria-label="{"مسار التنقل" if lang=="ar" else "Breadcrumb"}"><ol class="bc">{"".join(lis)}</ol></nav>'
+
+def page(lang, key, title, desc, body, crumbs=None, extra_ld=None, robots="index, follow", dialog=False):
+    upd = f'<script defer src="{BASE}updates.js"></script>\n' if key in ("home", "pulse") else ""
+    o = OTHER[lang]
+    canon = url(key, lang, True)
+    og_locale = "ar_EG" if lang == "ar" else "en_US"
+    og_alt = "en_US" if lang == "ar" else "ar_EG"
+    head = f'''<!DOCTYPE html>
+<html lang="{lang}" dir="{"rtl" if lang=="ar" else "ltr"}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{esc(title)}</title>
+<meta name="description" content="{esc(desc)}">
+<meta name="robots" content="{robots}">
+<link rel="canonical" href="{canon}">
+<link rel="alternate" hreflang="{lang}" href="{canon}">
+<link rel="alternate" hreflang="{o}" href="{url(key, o, True)}">
+<link rel="alternate" hreflang="x-default" href="{SITE+BASE}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="VOW-ERA">
+<meta property="og:title" content="{esc(title)}">
+<meta property="og:description" content="{esc(desc)}">
+<meta property="og:url" content="{canon}">
+<meta property="og:image" content="{SITE+BASE}assets/img/og-{lang}.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="{og_locale}"><meta property="og:locale:alternate" content="{og_alt}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#090A0B">
+<link rel="icon" href="{BASE}favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="48x48" href="{BASE}assets/img/favicon-48.png">
+<link rel="apple-touch-icon" href="{BASE}assets/img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Sans+Arabic:wght@300;400;500&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{BASE}assets/css/site.css">
+{jsonld(lang, key, title, desc, crumbs, extra_ld)}
+<script async src="https://www.googletagmanager.com/gtag/js?id={GA_ID}"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments)}}gtag("js",new Date());gtag("config","{GA_ID}");window.VOW_CFG={{formEndpoint:{json.dumps(FORM_ENDPOINT)}}};</script>
+{upd}<script defer src="{BASE}assets/js/site.js"></script>
+</head>
+<body data-page="{key.replace("svc:","svc-")}">
+{header(lang, key)}
+<main id="app" tabindex="-1" style="outline:0">
+{body}
+</main>
+{footer(lang)}
+{'<dialog id="sd" aria-labelledby="sdh"><button id="sdx" type="button" aria-label="Close">✕</button><div id="sdb"></div></dialog>' if dialog else ''}
+</body>
+</html>
+'''
+    return head
+
+def crumbs_for(lang, key, name):
+    c = [(UI[lang]["breadcrumb_home"], url("home", lang))]
+    if key.startswith("svc:"):
+        c.append((UI[lang]["services"], url("services", lang)))
+    if key != "home":
+        c.append((name, url(key, lang)))
+    return c
+
+def cta_band(lang):
+    u = UI[lang]
+    return f'''<section class="sec w"><div class="band rv"><h2 class="hd" style="font-size:clamp(26px,3.4vw,42px);margin-inline:auto">{esc(u["cta_band_h"])}</h2>
+<p class="dim" style="max-width:560px;margin:16px auto 0">{esc(u["cta_band_p"])}</p>
+<p style="margin-top:30px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap"><a class="btn" href="{a("contact", lang)}">{esc(u["start_project"])}</a><a class="btn o" href="https://wa.me/{WA}" target="_blank" rel="noopener" data-loc="cta_band">{esc(u["whatsapp"])}</a></p></div></section>'''
+
+def services_grid(lang, exclude=None):
+    cells = []
+    for s in SERVICES:
+        if s["slug"] == exclude:
+            continue
+        t = s[lang]
+        cells.append(f'<a class="cell svc-link" href="{a("svc:"+s["slug"], lang)}"><span class="num">{s["num"]}</span><h3>{esc(t["nav"])}</h3><p>{esc(t["desc"])}</p><span class="go">{"اعرف المزيد ←" if lang=="ar" else "Learn more →"}</span></a>')
+    cls = "g3" if len(cells) % 3 == 0 else "g2" if len(cells) % 2 == 0 else "g3"
+    return f'<div class="grid {cls} rv" style="margin-top:44px">{"".join(cells)}</div>'
+
+# ---------------- page builders ----------------
+def build_home(lang):
+    s = partial(lang, "home")
+    if lang == "en":
+        s = s.replace('<p class="eb">Elite Cinematic Growth Unit</p>\n<h1><span>The Anti-Agency.</span><span>Media Disrupters.</span></h1>',
+                      '<h1 class="eb">Digital marketing agency in Egypt &amp; the Gulf</h1>\n<p class="hx"><span>The Anti-Agency.</span><span>Media Disrupters.</span></p>')
+        s = s.replace(">Organic proof<", ">Proof of reach<").replace("3 million organic views.", "3M+ views across client content.")
+        svc_h = ('Services', 'Six services. One growth system.', 'Strategy, social media, paid ads, video production, websites and e-commerce — planned together so every piece pushes the same number.')
+    else:
+        s = s.replace('<p class="eb">وحدة نموّ سينمائية نخبوية</p>\n<h1><span>نقيض الوكالات التقليدية.</span><span>مُغيّرو قواعد الإعلام.</span></h1>',
+                      '<h1 class="eb">شركة تسويق إلكتروني في مصر والخليج</h1>\n<p class="hx"><span>نقيض الوكالات التقليدية.</span><span>مُغيّرو قواعد الإعلام.</span></p>')
+        s = s.replace(">دليل عضوي<", ">دليل الوصول<").replace("3 ملايين مشاهدة عضوية.", "أكثر من 3 ملايين مشاهدة على محتوى عملائنا.")
+        svc_h = ('خدماتنا', 'ست خدمات. منظومة نموّ واحدة.', 'استراتيجية تسويق، إدارة السوشيال ميديا، إعلانات ممولة، تصوير إعلانات وإنتاج فيديو، تصميم مواقع ومتاجر إلكترونية — نخطّطها معًا ليدفع كل جزء الرقم نفسه.')
+    assert 'class="hx"' in s, "home hero replace failed"
+    tk = '<section class="sec w"><p class="eb rv">' + ("Platform Pulse" if lang == "en" else "نبض المنصات")
+    if tk in s:
+        s = s.replace(tk, tk.replace('<section class="sec w">', '<section class="sec w" id="pulse-teaser">'), 1)
+    svc_sec = f'<section class="sec w"><p class="eb rv">{svc_h[0]}</p><h2 class="hd rv">{svc_h[1]}</h2><p class="dim rv lead">{svc_h[2]}</p>{services_grid(lang)}</section>'
+    # insert services after the manifesto section (2nd </section>)
+    idx = [m.end() for m in re.finditer("</section>", s)]
+    s = s[:idx[1]] + "\n" + svc_sec + s[idx[1]:]
+    t, d = PAGES_META["home"][lang]
+    return page(lang, "home", t, d, s + cta_band(lang), crumbs=None)
+
+def build_services_hub(lang):
+    cap = partial(lang, "capabilities")
+    secs = re.findall(r"<section.*?</section>", cap, re.S)
+    arsenal = secs[1]
+    arsenal = re.sub(r'<p style="margin-top:44px">.*?</p>', "", arsenal, flags=re.S)
+    if lang == "en":
+        top = ("Services", "Marketing services, connected into one growth system.", "Each service stands on its own, but they’re designed to work together: strategy decides the direction, content earns attention, ads scale it and your website converts it.")
+        ars_h = ("The Arsenal", "How we think about every engagement.")
+    else:
+        top = ("خدماتنا", "خدمات تسويق مترابطة في منظومة نموّ واحدة.", "كل خدمة قائمة بذاتها، لكنها مصمّمة لتعمل معًا: الاستراتيجية تحدّد الاتجاه، والمحتوى يكسب الانتباه، والإعلانات توسّعه، وموقعك يحوّله إلى عملاء.")
+        ars_h = ("الترسانة", "كيف نفكّر في كل مشروع.")
+    t, d = PAGES_META["services"][lang]
+    crumbs = crumbs_for(lang, "services", UI[lang]["services"])
+    body = f'''<section class="sec w" style="padding-top:120px">{breadcrumbs_html(crumbs, lang)}<p class="eb">{top[0]}</p><h1 class="hd">{esc(top[1])}</h1><p class="dim lead">{esc(top[2])}</p>{services_grid(lang)}</section>
+<section class="sec w"><p class="eb rv">{ars_h[0]}</p><h2 class="hd rv">{ars_h[1]}</h2></section>
+{arsenal.replace('<section class="sec w">', '<section class="sec w" style="padding-top:40px">', 1)}
+{cta_band(lang)}'''
+    items = [{"@type": "ListItem", "position": i + 1, "url": url("svc:" + s["slug"], lang, True), "name": s[lang]["nav"]} for i, s in enumerate(SERVICES)]
+    return page(lang, "services", t, d, body, crumbs, [{"@type": "ItemList", "itemListElement": items}])
+
+def build_service(lang, s):
+    t = s[lang]; key = "svc:" + s["slug"]
+    crumbs = crumbs_for(lang, key, t["nav"])
+    inc = "".join(f'<div class="cell"><h3 style="font-size:22px">{esc(x)}</h3><p>{esc(y)}</p></div>' for x, y in t["inc"])
+    how = "".join(f'<div class="cell"><span class="num">{i+1:02d}</span><h3 style="font-size:21px">{esc(x)}</h3><p>{esc(y)}</p></div>' for i, (x, y) in enumerate(t["how"]))
+    faq = "".join(f'<details><summary>{esc(q)}</summary><p>{esc(ans)}</p></details>' for q, ans in t["faq"])
+    body = f'''<section class="sec w" style="padding-top:120px">{breadcrumbs_html(crumbs, lang)}<p class="eb">{esc(t["eb"])}</p><h1 class="hd">{esc(t["h1"])}</h1><p class="dim lead">{esc(t["intro"])}</p>
+<p style="margin-top:34px;display:flex;gap:14px;flex-wrap:wrap"><a class="btn" href="{a("contact", lang)}">{esc(UI[lang]["start_project"])}</a><a class="btn o" href="https://wa.me/{WA}" target="_blank" rel="noopener" data-loc="service_hero">{esc(UI[lang]["whatsapp"])}</a></p></section>
+<section class="sec w"><h2 class="hd rv" style="font-size:clamp(26px,3.4vw,42px)">{esc(t["inc_h"])}</h2><div class="grid g3 rv" style="margin-top:36px">{inc}</div></section>
+<section class="sec w"><h2 class="hd rv" style="font-size:clamp(26px,3.4vw,42px)">{esc(t["how_h"])}</h2><div class="grid g4 m12 rv" style="margin-top:36px">{how}</div></section>
+<section class="sec w"><div class="split rv"><div><h2 class="hd" style="font-size:clamp(24px,3vw,36px)">{esc(t["fit_h"])}</h2><div class="hair"></div><p class="dim">{esc(t["fit"])}</p></div>
+<div><h2 class="hd" style="font-size:clamp(24px,3vw,36px)">{esc(t["price_h"])}</h2><div class="hair"></div><p class="dim">{esc(t["price"])}</p></div></div></section>
+<section class="sec w faq"><h2 class="hd rv" style="font-size:clamp(26px,3.4vw,42px);margin-bottom:28px">{esc(UI[lang]["faq"])}</h2>{faq}</section>
+<section class="sec w"><p class="eb rv">{esc(UI[lang]["related"])}</p>{services_grid(lang, exclude=s["slug"])}</section>
+{cta_band(lang)}'''
+    extra = [
+        {"@type": "Service", "@id": url(key, lang, True) + "#service", "name": t["nav"], "serviceType": SERVICES[[x["slug"] for x in SERVICES].index(s["slug"])]["en"]["nav"],
+         "description": t["desc"], "provider": {"@id": SITE + BASE + "#org"}, "areaServed": [{"@type": "Country", "name": c} for c in GCC],
+         "url": url(key, lang, True), "inLanguage": lang},
+        {"@type": "FAQPage", "@id": url(key, lang, True) + "#faq", "mainEntity": [
+            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": ans}} for q, ans in t["faq"]]},
+    ]
+    return page(lang, key, t["title"], t["desc"], body, crumbs, extra)
+
+def simple_legacy(lang, key, legacy_name, edits=None, extra_html="", dialog=False):
+    s = partial(lang, legacy_name)
+    for old, new in (edits or {}).get(lang, []):
+        assert old in s, f"edit not found in {legacy_name}/{lang}: {old[:40]}"
+        s = s.replace(old, new)
+    t, d = PAGES_META[key][lang]
+    name = dict(UI[lang]["nav"]).get(key, t.split("|")[0].strip())
+    crumbs = crumbs_for(lang, key, name)
+    s = s.replace('style="padding-top:150px">', f'style="padding-top:120px">{breadcrumbs_html(crumbs, lang)}', 1)
+    return page(lang, key, t, d, s + extra_html + cta_band(lang), crumbs, dialog=dialog)
+
+ABOUT_EDITS = {
+ "en": [("Do not contact us if…", "We’re probably not the right fit if…"),
+        ("You fear the spotlight and visibility", "You’d rather stay out of the spotlight"),
+        ("We take sniper shots to finish the game; we don’t throw random content out and pray for a result.", "We focus every effort on what moves your numbers — not on posting volume.")],
+ "ar": [("لا تتواصل معنا إذا…", "قد لا نكون الشريك المناسب إذا…"),
+        ("كنت تخشى الأضواء والظهور", "كنت تفضّل البقاء بعيدًا عن الأضواء"),
+        ("نصيب الهدف بدقة القنّاص؛ لا نرمي محتوى عشوائيًا وننتظر نتيجة.", "نركّز كل مجهود على ما يحرّك أرقامك، لا على عدد المنشورات.")],
+}
+WORK_EDITS = {"en": [("Organic Vows (VERA)", "Vows (VERA)")], "ar": [("المشاهدات العضوية (VERA)", "المشاهدات (VERA)")]}
+INSIGHTS_EDITS = {"en": [('<details class="art rv">', '<details class="art rv" open>')], "ar": [('<details class="art rv">', '<details class="art rv" open>')]}
+
+def about_extra(lang):
+    if lang == "en":
+        h, p = "Where we work", "We’re based in New Cairo and Mansoura, Egypt, and work with brands across Egypt and the Gulf — Saudi Arabia, the UAE, Kuwait, Qatar, Bahrain and Oman. Briefings and reviews happen in person or online, in Arabic or English."
+    else:
+        h, p = "أين نعمل", "مقرّنا القاهرة الجديدة والمنصورة في مصر، ونعمل مع علامات في مصر ودول الخليج — السعودية والإمارات والكويت وقطر والبحرين وعُمان. الإحاطات والمراجعات حضوريًا أو أونلاين، بالعربية أو الإنجليزية."
+    return f'<section class="sec w"><div class="split rv"><div><h2 class="hd" style="font-size:clamp(24px,3vw,36px)">{h}</h2></div><div><div class="hair"></div><p class="dim">{p}</p></div></div></section>'
+
+def work_extra(lang):
+    if lang == "en":
+        h = "Sectors we’ve produced for"
+        items = [("Food & dairy", "Product films, recipe content and launch campaigns."), ("Home furnishing & retail", "Offer-led reels and showroom content."),
+                 ("Travel & visas", "Performance creatives and designs for bookings and visa services."), ("Industrial tools & equipment", "Problem-solution reels for trade buyers and craftsmen."),
+                 ("Education", "Webinar promos and enrolment content."), ("Nutrition & health", "Educational short-form content for clinics.")]
+        note = "Client names are kept confidential. Full reels and case details are shared on request."
+    else:
+        h = "قطاعات أنتجنا لها"
+        items = [("الأغذية والألبان", "أفلام منتجات ومحتوى وصفات وحملات إطلاق."), ("المفروشات والتجزئة", "ريلز مبنية على العروض ومحتوى من صالات العرض."),
+                 ("السفر والتأشيرات", "تصاميم ومحتوى إعلاني لحجوزات الطيران وخدمات التأشيرات."), ("العِدد والمعدات الصناعية", "ريلز «مشكلة وحل» للحِرفيين والمشترين التجاريين."),
+                 ("التعليم", "محتوى ترويجي للندوات والتسجيل."), ("التغذية والصحة", "محتوى قصير توعوي للعيادات.")]
+        note = "نحافظ على سرية أسماء العملاء. نشارك الأعمال الكاملة وتفاصيل المشاريع عند الطلب."
+    cells = "".join(f'<div class="cell"><h3 style="font-size:21px">{esc(x)}</h3><p>{esc(y)}</p></div>' for x, y in items)
+    return f'<section class="sec w"><h2 class="hd rv" style="font-size:clamp(26px,3.4vw,42px)">{h}</h2><div class="grid g3 rv" style="margin-top:36px">{cells}</div><p class="dim rv" style="margin-top:22px;font-size:14px">{note}</p></section>'
+
+def build_pulse(lang):
+    s = partial(lang, "pulse").replace('style="padding-top:150px"', 'style="padding-top:20px"', 1)
+    t, d = PAGES_META["pulse"][lang]
+    name = dict(UI[lang]["nav"])["pulse"]
+    crumbs = crumbs_for(lang, "pulse", name)
+    body = f'<div class="w" style="padding-top:110px">{breadcrumbs_html(crumbs, lang)}</div><div id="pulse-root">{s}</div>'
+    return page(lang, "pulse", t, d, body, crumbs)
+
+def build_contact(lang):
+    t, d = PAGES_META["contact"][lang]
+    crumbs = crumbs_for(lang, "contact", UI[lang]["cta"])
+    if lang == "en":
+        eb, h1, lead = "Start a project", "Ready to break the loop and grow?", "Six short steps. Clear scope, transparent pricing, no long lock-in contracts."
+        side_h, side_p = "Prefer to talk?", "Message us on WhatsApp or call during working hours (Sunday–Thursday). We reply in Arabic or English."
+        wa_l, privacy_note = "WhatsApp", f'By sending your brief you agree to our <a href="{a("privacy", lang)}" style="color:var(--gd)">privacy policy</a>.'
+    else:
+        eb, h1, lead = "ابدأ مشروعك", "مستعد لكسر الحلقة والنموّ؟", "ست خطوات قصيرة. نطاق عمل واضح، تسعير شفاف، وبلا عقود طويلة مُلزِمة."
+        side_h, side_p = "تفضّل الحديث مباشرة؟", "راسلنا على واتساب أو اتصل بنا في أوقات العمل (الأحد – الخميس). نردّ بالعربية أو الإنجليزية."
+        wa_l, privacy_note = "واتساب", f'بإرسال طلبك فأنت توافق على <a href="{a("privacy", lang)}" style="color:var(--gd)">سياسة الخصوصية</a>.'
+    phones = "".join(f'<li><a href="tel:{p}" data-loc="contact" dir="ltr">{dd}</a></li>' for p, dd in PHONES)
+    body = f'''<section class="sec w" style="padding-top:120px">{breadcrumbs_html(crumbs, lang)}<p class="eb">{eb}</p><h1 class="hd">{esc(h1)}</h1><p class="dim lead">{esc(lead)}</p>
+<div class="split" style="margin-top:40px;align-items:start"><div class="card" id="wiz" style="margin-top:0"><div class="bar"><i id="pb" style="width:0"></i></div><div id="ws"><noscript><p>{esc(side_p)}</p></noscript></div></div>
+<aside><h2 class="hd" style="font-size:clamp(24px,3vw,34px)">{esc(side_h)}</h2><div class="hair"></div><p class="dim">{esc(side_p)}</p>
+<ul class="contact-list" style="margin-top:22px"><li><a href="https://wa.me/{WA}" target="_blank" rel="noopener" data-loc="contact">{wa_l}: <span dir="ltr">+20 10 6902 3767</span></a></li>{phones}<li><a href="mailto:{EMAIL}" data-loc="contact" dir="ltr">{EMAIL}</a></li></ul>
+<p class="dim" style="font-size:13px;margin-top:22px">{privacy_note}</p><p class="dim" style="font-size:13px">{esc(UI[lang]["areas"])}</p></aside></div></section>'''
+    extra = [{"@type": "ContactPage", "@id": url("contact", lang, True) + "#contact", "url": url("contact", lang, True), "about": {"@id": SITE + BASE + "#org"}}]
+    return page(lang, "contact", t, d, body, crumbs, extra)
+
+def build_privacy(lang):
+    t, d = PAGES_META["privacy"][lang]
+    crumbs = crumbs_for(lang, "privacy", UI[lang]["privacy"])
+    if lang == "en":
+        h1 = "Privacy policy"
+        secs = [
+            ("Who we are", f"VOW-ERA is a marketing and digital growth studio based in New Cairo and Mansoura, Egypt. For any privacy question, contact {EMAIL}."),
+            ("What we collect", "When you send a project brief we collect the details you enter: name, email, business name, industry, links, goals, audience description, visual preferences, budget range, timeline and notes. If you contact us on WhatsApp, phone or email, we receive the information you choose to share."),
+            ("Analytics", "We use Google Analytics 4 to understand how visitors use the site (pages viewed, approximate location, device, and actions such as clicking WhatsApp or sending a brief). Google Analytics uses cookies. You can block cookies in your browser or install Google’s opt-out add-on."),
+            ("How we use your information", "Only to reply to your inquiry, prepare a proposal, deliver agreed work and improve this website. We don’t sell your data and we don’t add you to marketing lists without your consent."),
+            ("Where it’s stored", "Briefs are delivered to our business email and a private Google Sheet. Messaging and analytics data are processed by the providers you choose to use (for example WhatsApp and Google)."),
+            ("How long we keep it", "Inquiries are kept for up to 24 months, or longer if we work together and the information is needed for the contract."),
+            ("Your rights", "You can ask us to access, correct or delete your personal data at any time by emailing us. We follow Egypt’s Personal Data Protection Law (No. 151 of 2020) and respect equivalent rights for visitors from the Gulf."),
+            ("Changes", f"We may update this policy. Last updated: {TODAY}."),
+        ]
+    else:
+        h1 = "سياسة الخصوصية"
+        secs = [
+            ("من نحن", f"VOW-ERA استوديو للتسويق والنموّ الرقمي مقرّه القاهرة الجديدة والمنصورة في مصر. لأي سؤال يخص الخصوصية تواصل معنا على {EMAIL}."),
+            ("ما الذي نجمعه", "عند إرسال طلب مشروع نجمع البيانات التي تكتبها: الاسم والبريد الإلكتروني واسم النشاط والمجال والروابط والأهداف ووصف الجمهور والتفضيلات البصرية ونطاق الميزانية والجدول الزمني والملاحظات. وإذا تواصلت معنا عبر واتساب أو الهاتف أو البريد فإننا نستلم المعلومات التي تختار مشاركتها."),
+            ("التحليلات", "نستخدم Google Analytics 4 لفهم طريقة استخدام الموقع (الصفحات التي تمت زيارتها، والموقع التقريبي، ونوع الجهاز، والإجراءات مثل الضغط على واتساب أو إرسال طلب). تستخدم Google Analytics ملفات تعريف الارتباط، ويمكنك حظرها من متصفحك أو تثبيت إضافة إلغاء الاشتراك من جوجل."),
+            ("كيف نستخدم بياناتك", "فقط للرد على استفسارك وإعداد عرض والعمل المتفق عليه وتحسين هذا الموقع. لا نبيع بياناتك ولا نضيفك إلى قوائم تسويقية بدون موافقتك."),
+            ("أين تُحفظ", "تصل الطلبات إلى بريدنا الإلكتروني الخاص بالعمل وإلى ملف Google Sheet خاص. وتُعالج بيانات المراسلة والتحليلات لدى مزوّدي الخدمة الذين تختار استخدامهم (مثل واتساب وجوجل)."),
+            ("مدة الاحتفاظ", "نحتفظ بالاستفسارات حتى 24 شهرًا، أو لمدة أطول إذا عملنا معًا وكانت البيانات لازمة للتعاقد."),
+            ("حقوقك", "يمكنك في أي وقت طلب الاطلاع على بياناتك الشخصية أو تصحيحها أو حذفها عبر البريد الإلكتروني. نلتزم بقانون حماية البيانات الشخصية المصري رقم 151 لسنة 2020، ونحترم الحقوق المماثلة لزوار دول الخليج."),
+            ("التعديلات", f"قد نحدّث هذه السياسة. آخر تحديث: {TODAY}."),
+        ]
+    inner = "".join(f"<h2>{esc(h)}</h2><p>{esc(p)}</p>" for h, p in secs)
+    body = f'<section class="sec w" style="padding-top:120px">{breadcrumbs_html(crumbs, lang)}<h1 class="hd">{h1}</h1><div class="prose" style="margin-top:20px">{inner}</div></section>'
+    return page(lang, "privacy", t, d, body, crumbs)
+
+def build_root():
+    alts = "".join(f'<link rel="alternate" hreflang="{l}" href="{url("home", l, True)}">' for l in LANGS)
+    legacy = json.dumps({k: v for k, v in LEGACY.items()})
+    paths = json.dumps(PATHS)
+    return f'''<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VOW-ERA — شركة تسويق الكتروني في مصر والخليج | Digital Marketing Agency</title>
+<meta name="description" content="VOW-ERA: استراتيجية تسويق، سوشيال ميديا، إعلانات، فيديو ومواقع في مصر والخليج. Marketing strategy, social media, ads, video and web in Egypt & the Gulf.">
+<link rel="canonical" href="{SITE+BASE}">{alts}<link rel="alternate" hreflang="x-default" href="{SITE+BASE}">
+<meta property="og:image" content="{SITE+BASE}assets/img/og-ar.png"><meta name="theme-color" content="#090A0B">
+<link rel="icon" href="{BASE}favicon.ico" sizes="any"><link rel="apple-touch-icon" href="{BASE}assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="{BASE}assets/css/site.css">
+<script>(function(){{var L={legacy},P={paths},m=/^#(en|ar)-([a-z]+)$/.exec(location.hash);
+if(m){{location.replace("{BASE}"+m[1]+"/"+(P[L[m[2]]||"home"]||""));return}}
+try{{var s=localStorage.getItem("vow_lang");if(s==="ar"||s==="en"){{location.replace("{BASE}"+s+"/")}}}}catch(e){{}}}})();</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id={GA_ID}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments)}}gtag("js",new Date());gtag("config","{GA_ID}");</script>
+</head><body>
+<main class="chooser"><div>{logo_html("ar", BASE)}
+<h1 class="hd" style="margin-top:40px;font-size:clamp(28px,4vw,48px)">VOW-ERA — Own your growth</h1>
+<p class="dim" style="max-width:560px;margin:18px auto 0">شركة تسويق إلكتروني في مصر والخليج · Digital marketing agency in Egypt &amp; the Gulf</p>
+<p style="margin-top:36px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap"><a class="btn" href="{url("home","ar")}" hreflang="ar" lang="ar" onclick="try{{localStorage.setItem('vow_lang','ar')}}catch(e){{}}">العربية</a><a class="btn o" href="{url("home","en")}" hreflang="en" lang="en" dir="ltr" onclick="try{{localStorage.setItem('vow_lang','en')}}catch(e){{}}">English</a></p></div></main>
+</body></html>
+'''
+
+def build_404():
+    return f'''<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>404 — VOW-ERA</title><meta name="robots" content="noindex"><link rel="stylesheet" href="{BASE}assets/css/site.css"><link rel="icon" href="{BASE}favicon.ico" sizes="any"></head>
+<body><main class="chooser"><div>{logo_html("ar", BASE)}<p class="big" style="margin-top:30px">404</p>
+<p class="dim">الصفحة غير موجودة · Page not found</p>
+<p style="margin-top:30px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap"><a class="btn" href="{url("home","ar")}">الرئيسية</a><a class="btn o" href="{url("home","en")}" dir="ltr">Home</a><a class="btn o" href="{url("contact","ar")}">ابدأ مشروعك</a></p></div></main></body></html>
+'''
+
+def build_sitemap(keys):
+    out = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">']
+    for k in keys:
+        for l in LANGS:
+            alts = "".join(f'<xhtml:link rel="alternate" hreflang="{x}" href="{url(k, x, True)}"/>' for x in LANGS) + f'<xhtml:link rel="alternate" hreflang="x-default" href="{SITE+BASE}"/>'
+            out.append(f"<url><loc>{url(k, l, True)}</loc><lastmod>{TODAY}</lastmod>{alts}</url>")
+    out.append("</urlset>")
+    return "\n".join(out) + "\n"
+
+def write(rel, content):
+    p = os.path.join(ROOT, rel)
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    open(p, "w", encoding="utf-8").write(content)
+
+def main():
+    keys = []
+    for lang in LANGS:
+        out = {
+            "home": build_home(lang),
+            "services": build_services_hub(lang),
+            "work": simple_legacy(lang, "work", "work", WORK_EDITS, work_extra(lang)),
+            "style-atlas": simple_legacy(lang, "style-atlas", "styles", dialog=True),
+            "method": simple_legacy(lang, "method", "method"),
+            "insights": simple_legacy(lang, "insights", "intelligence", INSIGHTS_EDITS),
+            "pulse": build_pulse(lang),
+            "about": simple_legacy(lang, "about", "about", ABOUT_EDITS, about_extra(lang)),
+            "contact": build_contact(lang),
+            "privacy": build_privacy(lang),
+        }
+        for s in SERVICES:
+            out["svc:" + s["slug"]] = build_service(lang, s)
+        for k, h in out.items():
+            write(f"{lang}/{PATHS[k]}index.html", h)
+        keys = list(out.keys())
+    write("index.html", build_root())
+    write("404.html", build_404())
+    write("sitemap.xml", build_sitemap(keys))
+    write("googlecb0284bd1b43179e.html", "google-site-verification: googlecb0284bd1b43179e.html")
+    write(".nojekyll", "")
+    print(f"Built {len(keys)*2} pages + root, 404, sitemap.")
+
+if __name__ == "__main__":
+    main()
