@@ -46,3 +46,8 @@
 ### Tests (local, headless Chrome, 390px + 1440px)
 - 31 URLs crawled from the homepages: all 200, 0 JS errors, 1 H1 each, valid JSON-LD, no horizontal overflow.
 - Brief wizard completed in EN and AR; Style Atlas filter, dialog and hand-off to contact; legacy hash redirects; 404.
+
+## 2026-11-30 — Go-live & lead capture
+- Published to `main` (commit 6642f27) after owner approval; Platform Pulse (307bccd) merged in, not overwritten.
+- Search Console: URL-prefix property verified (HTML file); `sitemap.xml` submitted.
+- Lead capture live: Apps Script "VOW-ERA Lead Capture" (baashmaarketer@gmail.com) → Sheet "VOW-ERA Leads" + email to ziaad.taarek90@gmail.com. Endpoint set in `build/build.py` (FORM_ENDPOINT). Test row verified in the sheet.

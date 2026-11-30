@@ -3,8 +3,8 @@
  * Receives project briefs from the website, appends them to a Google Sheet and emails a notification.
  *
  * Setup (once, ~3 minutes, from the Google account that should own the leads):
- * 1. Create a Google Sheet named "VOW-ERA Leads".
- * 2. Extensions → Apps Script → paste this file → Save.
+ * 1. Sheet "VOW-ERA Leads" already exists (SHEET_ID below).
+ * 2. script.google.com → New project → paste this file → Save.
  * 3. Deploy → New deployment → type "Web app"
  *      Execute as: Me
  *      Who has access: Anyone
@@ -13,6 +13,7 @@
  *    then run: python3 build/build.py
  */
 const NOTIFY_EMAIL = "ziaad.taarek90@gmail.com";
+const SHEET_ID = "19V29AoP0s564aHYhFKhKydS0-0yFFRiX08ustW9D7Vg"; // "VOW-ERA Leads" in baashmaarketer@gmail.com Drive
 const COLUMNS = ["timestamp","lang","name","email","brand","industry","links","about","goals","goalsOther","services",
                  "age","loc","interests","aud","styles","refs","budget","time","notes","page"];
 
@@ -21,7 +22,7 @@ function doPost(e) {
   lock.tryLock(10000);
   try {
     const data = JSON.parse(e.postData.contents || "{}");
-    const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+    const sheet = SpreadsheetApp.openById(SHEET_ID).getSheets()[0];
     if (sheet.getLastRow() === 0) sheet.appendRow(COLUMNS);
     data.timestamp = new Date();
     // basic spam guard
