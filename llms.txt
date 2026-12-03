@@ -1,0 +1,25 @@
+# VOW-ERA
+
+> VOW-ERA is a marketing and creative growth studio founded in 2020, based in New Cairo and Mansoura, Egypt, with a team of eight. It serves brands in Egypt and the Gulf (Saudi Arabia, UAE, Kuwait, Qatar, Bahrain, Oman) in Arabic and English. It positions itself as "the Anti-Agency": no fixed monthly packages; every engagement is scoped from a business goal (leads, bookings, sales). Projects start from EGP 25,000.
+
+Contact: WhatsApp +20 10 6902 3767 · Phone +20 10 6902 7959 · ziaad.taarek90@gmail.com
+Social: https://www.instagram.com/vowera901.eg/ · https://www.tiktok.com/@vowera901.eg
+
+## Services
+- [Marketing strategy](https://baashmaarketer-spec.github.io/vowera.antiagency/en/services/marketing-strategy/): positioning, offer, channel plan, 90-day roadmap
+- [Social media management](https://baashmaarketer-spec.github.io/vowera.antiagency/en/services/social-media-management/): strategy, content calendars, community management, reporting tied to leads
+- [Paid advertising](https://baashmaarketer-spec.github.io/vowera.antiagency/en/services/paid-advertising/): Meta, TikTok and Google Ads, creative testing, tracking
+- [Content & video production](https://baashmaarketer-spec.github.io/vowera.antiagency/en/services/content-video-production/): reels, product and restaurant ads, UGC, brand films
+- [Website development](https://baashmaarketer-spec.github.io/vowera.antiagency/en/services/website-development/): custom-coded bilingual websites
+- [E-commerce development](https://baashmaarketer-spec.github.io/vowera.antiagency/en/services/ecommerce-development/): custom-built online stores
+
+## Industries & locations
+- [Food & beverage](https://baashmaarketer-spec.github.io/vowera.antiagency/en/industries/food-beverage/)
+- [Home & furniture retail](https://baashmaarketer-spec.github.io/vowera.antiagency/en/industries/home-furniture/)
+- [Mansoura](https://baashmaarketer-spec.github.io/vowera.antiagency/ar/mansoura/)
+
+## Resources
+- [Growth Lab — free tools](https://baashmaarketer-spec.github.io/vowera.antiagency/en/growth-lab/)
+- [How much does social media management cost?](https://baashmaarketer-spec.github.io/vowera.antiagency/en/insights/social-media-management-pricing/)
+- [Marketing plan for a new product](https://baashmaarketer-spec.github.io/vowera.antiagency/en/insights/new-product-marketing-plan/)
+- Arabic versions of every page live under /ar/.

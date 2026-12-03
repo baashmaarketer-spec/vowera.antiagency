@@ -336,3 +336,29 @@ else if(h.startsWith("tel:"))track("phone_click",{link_location:a.dataset.loc||"
 else if(h.startsWith("mailto:"))track("email_click",{link_location:a.dataset.loc||"body"});
 else if(a.classList.contains("lang")){track("lang_switch",{to:a.getAttribute("hreflang")});try{localStorage.setItem("vow_lang",a.getAttribute("hreflang"))}catch(_){}}});
 try{localStorage.setItem("vow_lang",lang)}catch(_){}
+
+// ---- 2026-12-03: page-aware WhatsApp text, lead-magnet form, showreel tracking ----
+(function(){
+  const h1=(document.querySelector("main h1")||{}).innerText||document.title;
+  const ctx=h1.replace(/\s+/g," ").trim().slice(0,90);
+  const pre=lang==="ar"?"مرحبًا VOW-ERA، وصلت لكم من صفحة: ":"Hi VOW-ERA, I found you on the page: ";
+  document.querySelectorAll('a[href^="https://wa.me/"]').forEach(a=>{
+    if(a.href.includes("text="))return;
+    a.href=a.href.replace(/\/?$/,"")+"?text="+encodeURIComponent(pre+ctx);
+  });
+  document.querySelectorAll(".magnet").forEach(box=>{
+    const f=box.querySelector("form"),msg=box.querySelector(".mg-msg");
+    f.addEventListener("submit",ev=>{
+      ev.preventDefault();
+      const email=(f.email.value||"").trim(),name=(f.name.value||"").trim();
+      if(!/^\S+@\S+\.\S+$/.test(email)){msg.textContent=box.dataset.err;return}
+      const payload={lang,name,email,brand:"(lead magnet)",about:"Lead magnet: one-page marketing plan",summary:`Lead magnet download — one-page marketing plan\nName: ${name}\nEmail: ${email}\nPage: ${location.href}`,page:location.href};
+      if(CFG.formEndpoint){fetch(CFG.formEndpoint,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)}).catch(()=>{})}
+      track("generate_lead",{method:"lead_magnet"});
+      f.hidden=true;msg.innerHTML="";const p=document.createElement("span");p.textContent=box.dataset.ok+" ";
+      const l=document.createElement("a");l.href=box.dataset.copy;l.target="_blank";l.rel="noopener";l.className="btn";l.textContent=box.dataset.open;
+      msg.append(p,l);
+    });
+  });
+  document.querySelectorAll("video[data-track]").forEach(v=>v.addEventListener("play",()=>track("video_play",{video:v.getAttribute("aria-label")}),{once:true}));
+})();

@@ -312,3 +312,6 @@ header .w{max-width:1480px}
 nav{gap:15px;font-size:11px;letter-spacing:.08em}
 @media(min-width:1181px) and (max-width:1540px){header .lg .m{display:none}}
 body.mbon .wa-fab{bottom:96px}
+/* 2026-12-03: lead magnet */
+.magnet input{background:transparent;border:1px solid var(--ln);color:var(--wh);padding:13px 14px;font:inherit;font-size:15px;min-width:0}
+.magnet input:focus{outline:none;border-color:var(--gd)}

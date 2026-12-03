@@ -6,8 +6,10 @@ Inputs: build/content.py (copy), src/partials/{en,ar}/*.html (sections extracted
 Output: /en/**, /ar/**, /index.html (language chooser), /404.html, /sitemap.xml
 """
 import json, os, re, html, datetime
+from urllib.parse import quote
 from content import SERVICES, UI, PAGES_META
 from articles import ARTICLES
+from extra import LANDINGS, MIN_PROJECT, MAGNET, MAGNET_COPY_URL
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://baashmaarketer-spec.github.io"
@@ -27,6 +29,8 @@ PATHS = {"home": "", "services": "services/", "work": "work/", "style-atlas": "s
          "insights": "insights/", "pulse": "pulse/", "lab": "growth-lab/", "about": "about/", "contact": "contact/", "privacy": "privacy/"}
 for s in SERVICES:
     PATHS["svc:" + s["slug"]] = f"services/{s['slug']}/"
+for _l in LANDINGS:
+    PATHS[_l["key"]] = _l["path"]
 for _a in ARTICLES:
     PATHS["art:" + _a["slug"]] = f"insights/{_a['slug']}/"
 LEGACY = {"home": "home", "work": "work", "styles": "style-atlas", "capabilities": "services", "method": "method",
@@ -71,6 +75,7 @@ def header(lang, key):
 def footer(lang):
     u = UI[lang]
     svc = "".join(f'<li><a href="{a("svc:"+s["slug"], lang)}">{esc(s[lang]["nav"])}</a></li>' for s in SERVICES)
+    svc += "".join(f'<li><a href="{a(L["key"], lang)}">{esc(L[lang]["nav"])}</a></li>' for L in LANDINGS)
     comp_keys = ["work", "method", "style-atlas", "pulse", "lab", "insights", "about", "contact"]
     labels = dict(u["nav"]); labels["contact"] = u["cta"]
     comp = "".join(f'<li><a href="{a(k, lang)}">{esc(labels[k])}</a></li>' for k in comp_keys)
@@ -167,7 +172,7 @@ def page(lang, key, title, desc, body, crumbs=None, extra_ld=None, robots="index
 <script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments)}}gtag("js",new Date());gtag("config","{GA_ID}");window.VOW_CFG={{formEndpoint:{json.dumps(FORM_ENDPOINT)}}};</script>
 {upd}<script defer src="{BASE}assets/js/site.js"></script>
 </head>
-<body data-page="{key.replace("svc:","svc-").replace("art:","art-")}">
+<body data-page="{key.replace("svc:","svc-").replace("art:","art-").replace("ind:","ind-")}">
 {header(lang, key)}
 <main id="app" tabindex="-1" style="outline:0">
 {body}
@@ -185,6 +190,8 @@ def crumbs_for(lang, key, name):
         c.append((UI[lang]["services"], url("services", lang)))
     if key.startswith("art:"):
         c.append((dict(UI[lang]["nav"])["insights"], url("insights", lang)))
+    if key.startswith("ind:"):
+        c.append((UI[lang]["services"], url("services", lang)))
     if key != "home":
         c.append((name, url(key, lang)))
     return c
@@ -246,7 +253,8 @@ def build_services_hub(lang):
         ars_h = ("الترسانة", "كيف نفكّر في كل مشروع.")
     t, d = PAGES_META["services"][lang]
     crumbs = crumbs_for(lang, "services", UI[lang]["services"])
-    body = f'''<section class="sec w" style="padding-top:120px">{breadcrumbs_html(crumbs, lang)}<p class="eb">{top[0]}</p><h1 class="hd">{esc(top[1])}</h1><p class="dim lead">{esc(top[2])}</p>{services_grid(lang)}</section>
+    body = f'''<section class="sec w" style="padding-top:120px">{breadcrumbs_html(crumbs, lang)}<p class="eb">{top[0]}</p><h1 class="hd">{esc(top[1])}</h1><p class="dim lead">{esc(top[2])}</p>{services_grid(lang)}<p class="dim" style="font-size:14px;margin-top:22px">{esc(MIN_PROJECT[lang])}</p></section>
+{landing_links(lang)}
 <section class="sec w"><p class="eb rv">{ars_h[0]}</p><h2 class="hd rv">{ars_h[1]}</h2></section>
 {arsenal.replace('<section class="sec w">', '<section class="sec w" style="padding-top:40px">', 1)}
 {cta_band(lang)}'''
@@ -347,6 +355,55 @@ def render_blocks(lang, blocks):
             out.append(f'<div class="band" style="text-align:start;margin-top:44px"><p class="eb" style="margin:0 0 10px">{esc(UI[lang]["related"])}</p><h3 style="font-size:26px;margin:0 0 10px"><a href="{a("svc:"+val, lang)}" style="text-decoration:none">{esc(s[lang]["nav"])}</a></h3><p class="dim" style="margin:0 0 22px">{esc(s[lang]["desc"])}</p><p style="display:flex;gap:12px;flex-wrap:wrap;margin:0"><a class="btn" href="{a("contact", lang)}">{esc(UI[lang]["start_project"])}</a><a class="btn o" href="https://wa.me/{WA}" target="_blank" rel="noopener" data-loc="article_cta">{esc(UI[lang]["whatsapp"])}</a></p></div>')
     return "".join(out)
 
+
+def showreel(lang):
+    h = "Showreel" if lang == "en" else "نماذج فيديو"
+    cap = ("Food & dairy · product ad" if lang == "en" else "أغذية وألبان · إعلان منتج")
+    note = ("More work is shared on request." if lang == "en" else "نشارك المزيد من الأعمال عند الطلب.")
+    return (f'<section class="sec w"><p class="eb rv">{h}</p><div class="grid g3 rv" style="margin-top:30px">'
+            f'<figure class="cell" style="margin:0;padding:12px"><video controls playsinline preload="none" poster="{BASE}assets/video/food-product-ad.jpg" '
+            f'style="width:100%;aspect-ratio:9/16;object-fit:cover;background:#000;display:block" aria-label="{esc(cap)}" data-track="showreel">'
+            f'<source src="{BASE}assets/video/food-product-ad.mp4" type="video/mp4"></video><figcaption class="dim" style="font-size:13px;margin-top:10px">{esc(cap)}</figcaption></figure>'
+            f'</div><p class="dim rv" style="font-size:13px;margin-top:14px">{note}</p></section>')
+
+def landing_links(lang):
+    items = "".join(f'<a class="cell svc-link" href="{a(L["key"], lang)}"><h3 style="font-size:21px">{esc(L[lang]["nav"])}</h3><p>{esc(L[lang]["desc"])}</p><span class="go">{"اعرف المزيد ←" if lang=="ar" else "Learn more →"}</span></a>' for L in LANDINGS)
+    h = "قطاعات ومدن" if lang == "ar" else "Industries & locations"
+    return f'<section class="sec w"><p class="eb rv">{h}</p><div class="grid g3 rv" style="margin-top:30px">{items}</div></section>'
+
+def build_landing(lang, L):
+    t = L[lang]; key = L["key"]
+    crumbs = crumbs_for(lang, key, t["nav"])
+    why = "".join(f'<div class="cell"><h3 style="font-size:21px">{esc(x)}</h3><p>{esc(y)}</p></div>' for x, y in t["why"])
+    svc = "".join(f'<a class="cell svc-link" href="{a("svc:"+s["slug"], lang)}"><span class="num">{s["num"]}</span><h3>{esc(s[lang]["nav"])}</h3><p>{esc(s[lang]["desc"])}</p></a>' for s in SERVICES if s["slug"] in L["services"])
+    faq = "".join(f'<details><summary>{esc(q)}</summary><p>{esc(ans)}</p></details>' for q, ans in t["faq"])
+    reel = showreel(lang) if key == "ind:food-beverage" else ""
+    wa_txt = ("مرحبًا VOW-ERA، مهتم بـ: " if lang == "ar" else "Hi VOW-ERA, I’m interested in: ") + t["nav"]
+    body = f'''<section class="sec w" style="padding-top:120px">{breadcrumbs_html(crumbs, lang)}<p class="eb">{esc(t["eb"])}</p><h1 class="hd">{esc(t["h1"])}</h1><p class="dim lead">{esc(t["intro"])}</p>
+<p style="margin-top:34px;display:flex;gap:14px;flex-wrap:wrap"><a class="btn" href="{a("contact", lang)}">{esc(UI[lang]["start_project"])}</a><a class="btn o" href="https://wa.me/{WA}?text={quote(wa_txt)}" target="_blank" rel="noopener" data-loc="landing_hero">{esc(UI[lang]["whatsapp"])}</a></p>
+<p class="dim" style="font-size:13px;margin-top:14px">{esc(MIN_PROJECT[lang])}</p></section>
+<section class="sec w"><h2 class="hd rv" style="font-size:clamp(26px,3.4vw,42px)">{esc(t["why_h"])}</h2><div class="grid g2 rv" style="margin-top:36px">{why}</div></section>
+{reel}
+<section class="sec w"><h2 class="hd rv" style="font-size:clamp(26px,3.4vw,42px)">{esc(t["svc_h"])}</h2><div class="grid g3 rv" style="margin-top:36px">{svc}</div></section>
+<section class="sec w faq"><h2 class="hd rv" style="font-size:clamp(26px,3.4vw,42px);margin-bottom:28px">{esc(UI[lang]["faq"])}</h2>{faq}</section>
+{cta_band(lang)}'''
+    area = ([{"@type": "City", "name": "Mansoura"}, {"@type": "AdministrativeArea", "name": "Dakahlia"}] if L["type"] == "local"
+            else [{"@type": "Country", "name": c} for c in GCC])
+    extra = [{"@type": "Service", "@id": url(key, lang, True) + "#service", "name": t["nav"], "description": t["desc"], "provider": {"@id": SITE + BASE + "#org"},
+              "areaServed": area, "url": url(key, lang, True), "inLanguage": lang},
+             {"@type": "FAQPage", "@id": url(key, lang, True) + "#faq", "mainEntity": [
+                 {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": ans}} for q, ans in t["faq"]]}]
+    return page(lang, key, t["title"], t["desc"], body, crumbs, extra)
+
+def magnet_block(lang):
+    m = MAGNET[lang]
+    return (f'<div class="band magnet" style="text-align:start;margin-top:44px" data-copy="{MAGNET_COPY_URL}" data-ok="{esc(m["ok"])}" data-open="{esc(m["open"])}" data-err="{esc(m["err"])}">'
+            f'<p class="eb" style="margin:0 0 10px">{"مجاني" if lang=="ar" else "Free"}</p><h3 style="font-size:26px;margin:0 0 10px">{esc(m["h"])}</h3><p class="dim" style="margin:0 0 20px">{esc(m["p"])}</p>'
+            f'<form class="mg-form" style="display:flex;gap:10px;flex-wrap:wrap" novalidate><input name="name" autocomplete="name" placeholder="{esc(m["name"])}" aria-label="{esc(m["name"])}" style="flex:1 1 180px">'
+            f'<input name="email" type="email" autocomplete="email" required placeholder="{esc(m["email"])}" aria-label="{esc(m["email"])}" style="flex:1 1 220px">'
+            f'<button class="btn" type="submit">{esc(m["btn"])}</button></form><p class="mg-msg dim" role="status" style="margin:14px 0 0;font-size:14px"></p>'
+            f'<p class="dim" style="font-size:12px;margin:10px 0 0"><a href="{a("privacy", lang)}" style="color:inherit">{esc(UI[lang]["privacy"])}</a></p></div>')
+
 def build_article(lang, ar):
     t = ar[lang]; key = "art:" + ar["slug"]
     crumbs = crumbs_for(lang, key, t["h1"])
@@ -358,7 +415,7 @@ def build_article(lang, ar):
     more_sec = f'<section class="sec w"><p class="eb rv">{"مقالات أخرى" if lang=="ar" else "More insights"}</p>{more}</section>' if more else ""
     body = f'''<article class="sec w" style="padding-top:120px">{breadcrumbs_html(crumbs, lang)}<p class="eb">{esc(t["eb"])}</p><h1 class="hd" style="font-size:clamp(30px,4.2vw,54px)">{esc(t["h1"])}</h1>
 <p class="dim" style="font-size:13px;margin-top:16px"><time datetime="{ar["date"]}">{meta}</time></p>
-<div class="prose" style="margin-top:26px"><p style="font-size:19px;color:var(--wh)">{esc(t["lead"])}</p>{render_blocks(lang, t["body"])}</div></article>
+<div class="prose" style="margin-top:26px"><p style="font-size:19px;color:var(--wh)">{esc(t["lead"])}</p>{render_blocks(lang, t["body"])}{magnet_block(lang) if ar["slug"]=="new-product-marketing-plan" else ""}</div></article>
 {more_sec}'''
     extra = [{"@type": "BlogPosting", "@id": url(key, lang, True) + "#article", "headline": t["h1"], "description": t["desc"], "inLanguage": lang,
               "datePublished": ar["date"], "dateModified": ar["date"], "mainEntityOfPage": {"@id": url(key, lang, True) + "#webpage"},
@@ -411,7 +468,7 @@ def build_lab(lang):
     else:
         h1, lead = "أدوات مجانية. إجابات بعقل استراتيجي.", "شخّص علامتك، واكتب خطّافات توقف التمرير، واعرف ما يكلّفك المحتوى الضعيف فعلًا. في دقائق، بلا اجتماعات، وبلا تسجيل."
     fallback = "".join(f'<div class="cell" id="{k}"><h2 style="font-size:24px">{esc(n)}</h2><p>{esc(dsc)}</p></div>' for k, n, dsc in LAB_TOOLS[lang])
-    body = (f'<section class="sec w" style="padding-top:120px">{breadcrumbs_html(crumbs, lang)}<p class="eb">{name}</p><h1 class="hd">{esc(h1)}</h1><p class="dim lead">{esc(lead)}</p></section>\n'
+    body = (f'<section class="sec w" style="padding-top:120px">{breadcrumbs_html(crumbs, lang)}<p class="eb">{name}</p><h1 class="hd">{esc(h1)}</h1><p class="dim lead">{esc(lead)} {esc(MIN_PROJECT[lang])}</p></section>\n'
             f'<section class="sec w" style="padding-top:50px"><div id="lab-root"><div class="grid g3">{fallback}</div></div></section>\n{cta_band(lang)}')
     extra = [{"@type": "WebApplication", "name": n, "applicationCategory": "BusinessApplication", "operatingSystem": "Any", "inLanguage": lang,
               "url": url("lab", lang, True) + "#" + k, "description": dsc, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
@@ -530,7 +587,7 @@ def main():
         out = {
             "home": build_home(lang),
             "services": build_services_hub(lang),
-            "work": simple_legacy(lang, "work", "work", WORK_EDITS, grade_slider(lang) + work_extra(lang)),
+            "work": simple_legacy(lang, "work", "work", WORK_EDITS, showreel(lang) + grade_slider(lang) + work_extra(lang)),
             "style-atlas": simple_legacy(lang, "style-atlas", "styles", dialog=True),
             "method": simple_legacy(lang, "method", "method"),
             "insights": build_insights(lang),
@@ -544,6 +601,8 @@ def main():
             out["svc:" + s["slug"]] = build_service(lang, s)
         for ar in ARTICLES:
             out["art:" + ar["slug"]] = build_article(lang, ar)
+        for L in LANDINGS:
+            out[L["key"]] = build_landing(lang, L)
         for k, h in out.items():
             write(f"{lang}/{PATHS[k]}index.html", h)
         keys = list(out.keys())
