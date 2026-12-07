@@ -26,7 +26,7 @@ LANDINGS = [
     ["Do you run paid ads for businesses in Mansoura?", "Yes. We plan and manage Facebook, Instagram, TikTok and Google ads targeted to Mansoura, Dakahlia or wider Egypt, depending on where your customers are."],
     ["Can you shoot ad videos in Mansoura?", "Yes. Part of our team is based in Mansoura, so we shoot on location in Mansoura and across Dakahlia."],
     ["Do you design websites for companies in Mansoura?", "Yes. We design and code fast, bilingual websites and online stores for companies in Mansoura and anywhere in Egypt."],
-    ["What’s the minimum project size?", "Projects start from EGP 25,000. You’ll get an exact scope and price after a short brief."]]
+    ["What’s the minimum project size?", "Marketing projects and company websites start from EGP 28,000. Not sure yet? Start with a trial shoot from EGP 5,000. You’ll get an exact scope and price after a short brief."]]
   },
   "ar": {
    "nav": "المنصورة",
@@ -46,7 +46,7 @@ LANDINGS = [
     ["هل تديرون إعلانات ممولة لشركات في المنصورة؟", "نعم. نخطّط وندير إعلانات فيسبوك وإنستجرام وتيك توك وجوجل موجّهة للمنصورة أو الدقهلية أو مصر كلها، حسب مكان عملائك."],
     ["هل تصوّرون إعلانات فيديو في المنصورة؟", "نعم. جزء من فريقنا مقيم في المنصورة، فنصوّر في موقعك داخل المنصورة وفي محافظة الدقهلية."],
     ["هل تصممون مواقع لشركات في المنصورة؟", "نعم. نصمّم ونبرمج مواقع ومتاجر إلكترونية سريعة بالعربية والإنجليزية للشركات في المنصورة وفي أي مكان في مصر."],
-    ["ما أقل قيمة لمشروع؟", "تبدأ مشاريعنا من 25,000 جنيه مصري، ويصلك نطاق العمل والسعر بالتفصيل بعد إحاطة قصيرة."]]
+    ["ما أقل قيمة لمشروع؟", "مشاريع التسويق والمواقع التعريفية تبدأ من 28,000 جنيه مصري، ولو حابب تجرّب شغلنا الأول ابدأ بجلسة تصوير تجريبية من 5,000 جنيه. ويصلك نطاق العمل والسعر بالتفصيل بعد إحاطة قصيرة."]]
   }
  },
  {
@@ -70,7 +70,7 @@ LANDINGS = [
     ["Do you shoot restaurant and food product ads?", "Yes. Product shoots, restaurant dishes and recipe videos are a core part of our production work."],
     ["Have you worked with food brands before?", "Yes — including a dairy and ghee brand and packaged-food brands, with product films, recipe content and launch campaigns. Selected work is on our Work page."],
     ["Can you run delivery-app or order-focused campaigns?", "We plan paid campaigns around the action that matters — orders, calls, WhatsApp messages or distributor inquiries — and track it."],
-    ["What’s the minimum project size?", "Projects start from EGP 25,000."]]
+    ["What’s the minimum project size?", "Marketing projects start from EGP 28,000, or start with a trial shoot from EGP 5,000."]]
   },
   "ar": {
    "nav": "الأغذية والمطاعم",
@@ -90,7 +90,7 @@ LANDINGS = [
     ["هل تصوّرون إعلانات مطاعم ومنتجات غذائية؟", "نعم. تصوير المنتجات وأطباق المطاعم وفيديوهات الوصفات جزء أساسي من إنتاجنا."],
     ["هل عملتم مع شركات أغذية من قبل؟", "نعم، منها علامة ألبان وسمن وعلامات أغذية معبّأة، بأفلام منتجات ومحتوى وصفات وحملات إطلاق. نماذج مختارة في صفحة أعمالنا."],
     ["هل تديرون حملات موجّهة للطلبات؟", "نخطّط الحملات حول الإجراء المهم لك — طلبات أو مكالمات أو رسائل واتساب أو استفسارات موزعين — ونتتبّعه."],
-    ["ما أقل قيمة لمشروع؟", "تبدأ مشاريعنا من 25,000 جنيه مصري."]]
+    ["ما أقل قيمة لمشروع؟", "مشاريع التسويق تبدأ من 28,000 جنيه مصري، أو ابدأ بجلسة تصوير تجريبية من 5,000 جنيه."]]
   }
  },
  {
@@ -114,7 +114,7 @@ LANDINGS = [
     ["Have you worked with furniture retailers?", "Yes. We’ve produced offer-led reels and showroom content for home furnishing retailers in Egypt. Selected work is shared on request."],
     ["Can you shoot in our showroom?", "Yes. Showroom and product shoots are planned around your opening hours."],
     ["Do you run ads that bring showroom visits?", "We plan campaigns around messages, calls and visits, and track them so you can see what each pound brings."],
-    ["What’s the minimum project size?", "Projects start from EGP 25,000."]]
+    ["What’s the minimum project size?", "Marketing projects start from EGP 28,000, or start with a trial shoot from EGP 5,000."]]
   },
   "ar": {
    "nav": "المفروشات والأثاث",
@@ -134,12 +134,23 @@ LANDINGS = [
     ["هل عملتم مع محلات مفروشات؟", "نعم. أنتجنا ريلز للعروض ومحتوى صالات عرض لمحلات مفروشات في مصر، ونشارك النماذج عند الطلب."],
     ["هل تصوّرون داخل المعرض؟", "نعم. نخطّط التصوير داخل المعرض وللمنتجات حسب مواعيد العمل."],
     ["هل تديرون إعلانات تجيب زيارات للمعرض؟", "نخطّط الحملات حول الرسائل والمكالمات والزيارات ونتتبّعها، لتعرف ماذا يجيب كل جنيه."],
-    ["ما أقل قيمة لمشروع؟", "تبدأ مشاريعنا من 25,000 جنيه مصري."]]
+    ["ما أقل قيمة لمشروع؟", "مشاريع التسويق تبدأ من 28,000 جنيه مصري، أو ابدأ بجلسة تصوير تجريبية من 5,000 جنيه."]]
   }
  },
 ]
 
-MIN_PROJECT = {"en": "Projects start from EGP 25,000.", "ar": "تبدأ مشاريعنا من 25,000 جنيه مصري."}
+MIN_PROJECT = {"en": "Marketing projects and company websites start from EGP 28,000.", "ar": "مشاريع التسويق والمواقع التعريفية تبدأ من 28,000 جنيه مصري."}
+
+# Price hook (owner, 2026-12-07): use the entry price + trial shoot to pull inquiries.
+# Trial shoot: from EGP 5,000, from 2 videos, credited against the first month if the client continues within 10 days (owner decision 2026-12-06).
+PRICE_HOOK = {
+ "en": {"eb": "Where to start", "h": "Try our work before you commit.",
+        "p": "Marketing projects and company websites start from EGP 28,000. Not ready for that yet? Book a trial shoot from EGP 5,000 — at least two videos, shot at your place. If you continue with us within 10 days, its value is credited to your first month.",
+        "btn": "Ask about the trial shoot", "wa": "Hi VOW-ERA, I’d like details about the EGP 5,000 trial shoot."},
+ "ar": {"eb": "منين تبدأ", "h": "جرّب شغلنا قبل ما تلتزم.",
+        "p": "مشاريع التسويق والمواقع التعريفية تبدأ من 28,000 جنيه. مش جاهز للخطوة دي لسه؟ احجز جلسة تصوير تجريبية من 5,000 جنيه — فيديوهين على الأقل، بنصوّرهم عندك. ولو كمّلت معانا خلال 10 أيام، قيمتها بتتخصم من أول شهر.",
+        "btn": "اسأل عن الجلسة التجريبية", "wa": "أهلًا VOW-ERA، عايز أعرف تفاصيل جلسة التصوير التجريبية بـ5,000 جنيه."},
+}
 
 MAGNET = {
  "en": {"h": "Free template: the one-page marketing plan", "p": "The eight steps from this article as a ready Google Sheet, with examples. Leave your email and make your own copy.",

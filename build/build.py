@@ -9,7 +9,7 @@ import json, os, re, html, datetime
 from urllib.parse import quote
 from content import SERVICES, UI, PAGES_META
 from articles import ARTICLES
-from extra import LANDINGS, MIN_PROJECT, MAGNET, MAGNET_COPY_URL
+from extra import LANDINGS, MIN_PROJECT, MAGNET, MAGNET_COPY_URL, PRICE_HOOK
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://baashmaarketer-spec.github.io"
@@ -20,6 +20,11 @@ WA = "201069023767"
 PHONES = [("+201069027959", "+20 10 6902 7959"), ("+201069023767", "+20 10 6902 3767")]
 EMAIL = "ziaad.taarek90@gmail.com"
 TODAY = datetime.date.today().isoformat()
+# Dates shown to people and search engines must change only when the content changes, not on every build.
+PRIVACY_UPDATED = "2026-12-07"   # bump by hand when the privacy text changes
+CONTENT_UPDATED = "2026-12-07"   # bump by hand when page copy changes
+import pulse as PULSE_MOD
+PULSE = PULSE_MOD.load(ROOT)
 LANGS = ["en", "ar"]
 OTHER = {"en": "ar", "ar": "en"}
 SOCIAL = [("Instagram", "https://www.instagram.com/vowera901.eg/"), ("TikTok", "https://www.tiktok.com/@vowera901.eg"), ("Facebook", "https://www.facebook.com/share/1CMZQKHsdW/")]
@@ -134,6 +139,8 @@ def breadcrumbs_html(crumbs, lang):
 
 def page(lang, key, title, desc, body, crumbs=None, extra_ld=None, robots="index, follow", dialog=False):
     upd = f'<script defer src="{BASE}updates.js"></script>\n' if key in ("home", "pulse") else ""
+    if key == "pulse":
+        upd = f'<link rel="alternate" type="application/rss+xml" title="{"نبض المنصات" if lang=="ar" else "Platform Pulse"}" href="{pulse_feed_url(lang)}">\n' + upd
     o = OTHER[lang]
     canon = url(key, lang, True)
     og_locale = "ar_EG" if lang == "ar" else "en_US"
@@ -196,9 +203,17 @@ def crumbs_for(lang, key, name):
         c.append((name, url(key, lang)))
     return c
 
+def price_hook(lang):
+    h = PRICE_HOOK[lang]
+    wa = f"https://wa.me/{WA}?text={quote(h['wa'])}"
+    return (f'<section class="sec w price-hook"><div class="split rv"><div><p class="eb">{esc(h["eb"])}</p>'
+            f'<h2 class="hd" style="font-size:clamp(24px,3vw,38px)">{esc(h["h"])}</h2></div>'
+            f'<div><div class="hair"></div><p class="dim">{esc(h["p"])}</p>'
+            f'<p style="margin-top:22px"><a class="btn o" href="{wa}" target="_blank" rel="noopener" data-loc="price_hook">{esc(h["btn"])}</a></p></div></div></section>')
+
 def cta_band(lang):
     u = UI[lang]
-    return f'''<section class="sec w"><div class="band rv"><h2 class="hd" style="font-size:clamp(26px,3.4vw,42px);margin-inline:auto">{esc(u["cta_band_h"])}</h2>
+    return price_hook(lang) + f'''<section class="sec w"><div class="band rv"><h2 class="hd" style="font-size:clamp(26px,3.4vw,42px);margin-inline:auto">{esc(u["cta_band_h"])}</h2>
 <p class="dim" style="max-width:560px;margin:16px auto 0">{esc(u["cta_band_p"])}</p>
 <p style="margin-top:30px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap"><a class="btn" href="{a("contact", lang)}">{esc(u["start_project"])}</a><a class="btn o" href="https://wa.me/{WA}" target="_blank" rel="noopener" data-loc="cta_band">{esc(u["whatsapp"])}</a></p></div></section>'''
 
@@ -356,6 +371,33 @@ def render_blocks(lang, blocks):
     return "".join(out)
 
 
+# Selected client work, shown by sector only. Owner decision (2026-12-07): any usable work may be shown, never client names.
+# Every image here was checked by eye for logos, brand names and identifiable faces before it was added.
+WORK_SHOTS = [
+    ("food-1.jpg", 900, 1349, ("Desserts · product photography", "حلويات · تصوير منتجات")),
+    ("auto-1.jpg", 900, 2051, ("Car care · on-site shoot", "عناية بالسيارات · تصوير في الموقع")),
+    ("food-3.jpg", 900, 1349, ("Desserts · product photography", "حلويات · تصوير منتجات")),
+    ("food-2.jpg", 900, 601, ("Desserts · menu & delivery-app shots", "حلويات · صور منيو وتطبيقات توصيل")),
+    ("auto-2.jpg", 900, 506, ("Car care · process close-ups", "عناية بالسيارات · لقطات قريبة للخدمة")),
+    ("food-4.jpg", 900, 601, ("Desserts · styled close-up", "حلويات · لقطة قريبة بتنسيق")),
+]
+
+def work_gallery(lang, only=None):
+    ar = lang == "ar"
+    shots = [s for s in WORK_SHOTS if not only or s[0].startswith(only)]
+    figs = "".join(
+        f'<figure class="cell" style="margin:0;padding:10px"><img src="{BASE}assets/img/work/{f}" width="{w}" height="{h}" loading="lazy" decoding="async" '
+        f'alt="{esc(cap[1] if ar else cap[0])}" style="width:100%;height:auto;display:block;aspect-ratio:{w}/{h};object-fit:cover;max-height:560px">'
+        f'<figcaption class="dim" style="font-size:13px;margin-top:10px">{esc(cap[1] if ar else cap[0])}</figcaption></figure>'
+        for f, w, h, cap in shots)
+    hook = PRICE_HOOK[lang]
+    wa = f"https://wa.me/{WA}?text={quote(hook['wa'])}"
+    return (f'<section class="sec w"><p class="eb rv">{"من شغلنا" if ar else "Selected work"}</p>'
+            f'<h2 class="hd rv" style="font-size:clamp(26px,3.4vw,42px)">{"لقطات من جلسات تصوير حقيقية." if ar else "Frames from real client shoots."}</h2>'
+            f'<div class="grid g3 rv" style="margin-top:30px;align-items:start">{figs}</div>'
+            f'<p class="dim rv" style="font-size:13px;margin-top:14px">{"أسماء العملاء محفوظة بسرية." if ar else "Client names are kept confidential."}</p>'
+            f'<p class="rv" style="margin-top:22px"><a class="btn o" href="{wa}" target="_blank" rel="noopener" data-loc="work_gallery">{"عايز لقطات زي دي لمنتجك؟ اسأل عن الجلسة التجريبية" if ar else "Want shots like these? Ask about the trial shoot"}</a></p></section>')
+
 def showreel(lang):
     h = "Showreel" if lang == "en" else "نماذج فيديو"
     cap = ("Food & dairy · product ad" if lang == "en" else "أغذية وألبان · إعلان منتج")
@@ -377,7 +419,7 @@ def build_landing(lang, L):
     why = "".join(f'<div class="cell"><h3 style="font-size:21px">{esc(x)}</h3><p>{esc(y)}</p></div>' for x, y in t["why"])
     svc = "".join(f'<a class="cell svc-link" href="{a("svc:"+s["slug"], lang)}"><span class="num">{s["num"]}</span><h3>{esc(s[lang]["nav"])}</h3><p>{esc(s[lang]["desc"])}</p></a>' for s in SERVICES if s["slug"] in L["services"])
     faq = "".join(f'<details><summary>{esc(q)}</summary><p>{esc(ans)}</p></details>' for q, ans in t["faq"])
-    reel = showreel(lang) if key == "ind:food-beverage" else ""
+    reel = (showreel(lang) + work_gallery(lang, only="food")) if key == "ind:food-beverage" else (work_gallery(lang) if key == "mansoura" else "")
     wa_txt = ("مرحبًا VOW-ERA، مهتم بـ: " if lang == "ar" else "Hi VOW-ERA, I’m interested in: ") + t["nav"]
     body = f'''<section class="sec w" style="padding-top:120px">{breadcrumbs_html(crumbs, lang)}<p class="eb">{esc(t["eb"])}</p><h1 class="hd">{esc(t["h1"])}</h1><p class="dim lead">{esc(t["intro"])}</p>
 <p style="margin-top:34px;display:flex;gap:14px;flex-wrap:wrap"><a class="btn" href="{a("contact", lang)}">{esc(UI[lang]["start_project"])}</a><a class="btn o" href="https://wa.me/{WA}?text={quote(wa_txt)}" target="_blank" rel="noopener" data-loc="landing_hero">{esc(UI[lang]["whatsapp"])}</a></p>
@@ -476,12 +518,16 @@ def build_lab(lang):
     return page(lang, "lab", t, d, body, crumbs, extra)
 
 def build_pulse(lang):
-    s = partial(lang, "pulse").replace('style="padding-top:150px"', 'style="padding-top:20px"', 1)
+    # Rendered from /updates.js at build time so crawlers see the current week (the browser re-renders it with the planner).
+    s = PULSE_MOD.page_html(PULSE, lang, a("contact", lang))
     t, d = PAGES_META["pulse"][lang]
     name = dict(UI[lang]["nav"])["pulse"]
     crumbs = crumbs_for(lang, "pulse", name)
-    body = f'<div class="w" style="padding-top:110px">{breadcrumbs_html(crumbs, lang)}</div><div id="pulse-root">{s}</div>'
-    return page(lang, "pulse", t, d, body, crumbs)
+    body = f'<div class="w" style="padding-top:110px">{breadcrumbs_html(crumbs, lang)}</div><div id="pulse-root">{s}</div>' + price_hook(lang)
+    return page(lang, "pulse", t, d, body, crumbs, [PULSE_MOD.item_list_ld(PULSE, lang, url("pulse", lang, True))])
+
+def pulse_feed_url(lang):
+    return url("pulse", lang, True) + "feed.xml"
 
 def build_contact(lang):
     t, d = PAGES_META["contact"][lang]
@@ -516,7 +562,7 @@ def build_privacy(lang):
             ("Where it’s stored", "Briefs are delivered to our business email and a private Google Sheet. Messaging and analytics data are processed by the providers you choose to use (for example WhatsApp and Google)."),
             ("How long we keep it", "Inquiries are kept for up to 24 months, or longer if we work together and the information is needed for the contract."),
             ("Your rights", "You can ask us to access, correct or delete your personal data at any time by emailing us. We follow Egypt’s Personal Data Protection Law (No. 151 of 2020) and respect equivalent rights for visitors from the Gulf."),
-            ("Changes", f"We may update this policy. Last updated: {TODAY}."),
+            ("Changes", f"We may update this policy. Last updated: {PRIVACY_UPDATED}."),
         ]
     else:
         h1 = "سياسة الخصوصية"
@@ -528,7 +574,7 @@ def build_privacy(lang):
             ("أين تُحفظ", "تصل الطلبات إلى بريدنا الإلكتروني الخاص بالعمل وإلى ملف Google Sheet خاص. وتُعالج بيانات المراسلة والتحليلات لدى مزوّدي الخدمة الذين تختار استخدامهم (مثل واتساب وجوجل)."),
             ("مدة الاحتفاظ", "نحتفظ بالاستفسارات حتى 24 شهرًا، أو لمدة أطول إذا عملنا معًا وكانت البيانات لازمة للتعاقد."),
             ("حقوقك", "يمكنك في أي وقت طلب الاطلاع على بياناتك الشخصية أو تصحيحها أو حذفها عبر البريد الإلكتروني. نلتزم بقانون حماية البيانات الشخصية المصري رقم 151 لسنة 2020، ونحترم الحقوق المماثلة لزوار دول الخليج."),
-            ("التعديلات", f"قد نحدّث هذه السياسة. آخر تحديث: {TODAY}."),
+            ("التعديلات", f"قد نحدّث هذه السياسة. آخر تحديث: {PRIVACY_UPDATED}."),
         ]
     inner = "".join(f"<h2>{esc(h)}</h2><p>{esc(p)}</p>" for h, p in secs)
     body = f'<section class="sec w" style="padding-top:120px">{breadcrumbs_html(crumbs, lang)}<h1 class="hd">{h1}</h1><div class="prose" style="margin-top:20px">{inner}</div></section>'
@@ -572,7 +618,8 @@ def build_sitemap(keys):
     for k in keys:
         for l in LANGS:
             alts = "".join(f'<xhtml:link rel="alternate" hreflang="{x}" href="{url(k, x, True)}"/>' for x in LANGS) + f'<xhtml:link rel="alternate" hreflang="x-default" href="{SITE+BASE}"/>'
-            out.append(f"<url><loc>{url(k, l, True)}</loc><lastmod>{TODAY}</lastmod>{alts}</url>")
+            lm = PULSE["updated"] if k in ("pulse", "home") else (PRIVACY_UPDATED if k == "privacy" else CONTENT_UPDATED)
+            out.append(f"<url><loc>{url(k, l, True)}</loc><lastmod>{lm}</lastmod>{alts}</url>")
     out.append("</urlset>")
     return "\n".join(out) + "\n"
 
@@ -587,7 +634,7 @@ def main():
         out = {
             "home": build_home(lang),
             "services": build_services_hub(lang),
-            "work": simple_legacy(lang, "work", "work", WORK_EDITS, showreel(lang) + grade_slider(lang) + work_extra(lang)),
+            "work": simple_legacy(lang, "work", "work", WORK_EDITS, showreel(lang) + work_gallery(lang) + grade_slider(lang) + work_extra(lang)),
             "style-atlas": simple_legacy(lang, "style-atlas", "styles", dialog=True),
             "method": simple_legacy(lang, "method", "method"),
             "insights": build_insights(lang),
@@ -606,6 +653,8 @@ def main():
         for k, h in out.items():
             write(f"{lang}/{PATHS[k]}index.html", h)
         keys = list(out.keys())
+    for lang in LANGS:
+        write(f"{lang}/{PATHS['pulse']}feed.xml", PULSE_MOD.rss(PULSE, lang, url("pulse", lang, True), pulse_feed_url(lang)))
     write("index.html", build_root())
     write("404.html", build_404())
     write("sitemap.xml", build_sitemap(keys))

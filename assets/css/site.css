@@ -315,3 +315,15 @@ body.mbon .wa-fab{bottom:96px}
 /* 2026-12-03: lead magnet */
 .magnet input{background:transparent;border:1px solid var(--ln);color:var(--wh);padding:13px 14px;font:inherit;font-size:15px;min-width:0}
 .magnet input:focus{outline:none;border-color:var(--gd)}
+
+/* ---- 2026-12-07: unified with the VOW-ERA Brand Book and VOW-ERA OS (owner decision) ----
+   Silver is the primary accent; gold is kept only for small accents (badges, eyebrow of the price hook, slogan). */
+:root,:root[data-theme="dark"],:root[data-theme="light"]{--gd:#C9CDD4;--au:#C9A54C;--silver-grad:linear-gradient(180deg,#f7f8fa 0%,#d3d6dc 38%,#a9adb6 62%,#e4e6ea 100%)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--gd:#C9CDD4}}
+.btn:not(.o){background:var(--silver-grad);border-color:#d3d6dc;color:var(--bk)}
+.price-hook .eb,footer .eb{color:var(--au)}
+.nb{background:var(--au);color:var(--bk)}
+.btn:not(.o):hover{background:var(--gd);border-color:var(--gd)}
+.pulse-latest{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+.pulse-latest a{color:var(--wh);text-decoration:none;border-bottom:1px solid var(--ln)}
+.pulse-latest a:hover{border-bottom-color:var(--gd)}
