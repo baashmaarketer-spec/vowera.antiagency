@@ -16,6 +16,9 @@ SITE = "https://baashmaarketer-spec.github.io"
 BASE = "/vowera.antiagency/"
 GA_ID = "G-B8SKQ9HHPZ"
 FORM_ENDPOINT = "https://script.google.com/macros/s/AKfycby2pYU5eUE9GUWlG8RsRsu1LBhZG11otayMshIwJZUVw8hFNqav8k7fL9AZ1F1ajgWc/exec"          # Google Apps Script web-app URL (tools/lead-capture.gs). Empty = WhatsApp/email fallback.
+# VOW-ERA OS lead intake (Supabase Edge Function `site-lead`, source in VOWERA_OS/supabase/functions/site-lead).
+# Every brief / lead-magnet sign-up is also recorded as a lead in the OS CRM. Empty = Google Sheet only.
+LEAD_ENDPOINT = "https://pilzllreczgddlqfekij.supabase.co/functions/v1/site-lead"
 WA = "201069023767"
 PHONES = [("+201069027959", "+20 10 6902 7959"), ("+201069023767", "+20 10 6902 3767")]
 EMAIL = "ziaad.taarek90@gmail.com"
@@ -176,7 +179,7 @@ def page(lang, key, title, desc, body, crumbs=None, extra_ld=None, robots="index
 <link rel="stylesheet" href="{BASE}assets/css/site.css">
 {jsonld(lang, key, title, desc, crumbs, extra_ld)}
 <script async src="https://www.googletagmanager.com/gtag/js?id={GA_ID}"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments)}}gtag("js",new Date());gtag("config","{GA_ID}");window.VOW_CFG={{formEndpoint:{json.dumps(FORM_ENDPOINT)}}};</script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments)}}gtag("js",new Date());gtag("config","{GA_ID}");window.VOW_CFG={{formEndpoint:{json.dumps(FORM_ENDPOINT)},leadEndpoint:{json.dumps(LEAD_ENDPOINT)}}};</script>
 {upd}<script defer src="{BASE}assets/js/site.js"></script>
 </head>
 <body data-page="{key.replace("svc:","svc-").replace("art:","art-").replace("ind:","ind-")}">

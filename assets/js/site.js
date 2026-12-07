@@ -7,6 +7,9 @@ const PMAP={home:"",start:"contact/",contact:"contact/",styles:"style-atlas/","s
 const href=(p,l=lang)=>`${BASE}${l}/${PMAP[p]??(p+"/")}`;
 const WA="201069023767",EMAIL="ziaad.taarek90@gmail.com";
 const CFG=window.VOW_CFG||{};
+// 2026-12-07: website ↔ VOW-ERA OS. Keep the first-touch UTM for this visit and copy every lead to the OS CRM (Supabase Edge Function `site-lead`).
+const UTM=(()=>{try{const q=new URLSearchParams(location.search),u={};["utm_source","utm_medium","utm_campaign","utm_content","utm_term"].forEach(k=>{if(q.get(k))u[k]=q.get(k).slice(0,100)});if(Object.keys(u).length){u.landing=location.pathname;u.referrer=document.referrer.slice(0,200);sessionStorage.setItem("vow_utm",JSON.stringify(u))}return JSON.parse(sessionStorage.getItem("vow_utm")||"null")}catch(_){return null}})();
+function sendLead(p,kind){if(!CFG.leadEndpoint)return Promise.resolve();return fetch(CFG.leadEndpoint,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({},p,{kind,utm:UTM}))}).catch(()=>{})}
 const track=(n,p={})=>{try{window.gtag&&gtag("event",n,Object.assign({page_language:lang,page_type:page},p))}catch(_){}};
 
 const cta=(p,t,c="")=>`<a class="btn ${c}" href="${href(p)}">${t}</a>`;
@@ -56,6 +59,7 @@ const manual=()=>{$("#ws").innerHTML=box(L("Your brief is ready.","طلبك جا
 if(!CFG.formEndpoint){manual();return}
 $("#ws").innerHTML=`<p class="dim" role="status" style="text-align:center;padding:30px 0">${L("Sending…","جارٍ الإرسال…")}</p>`;
 const payload=Object.assign({},d,{lang,summary:s,page:location.href,goals:d.goals.map(i=>en("goals",i)).join(", "),services:d.services.map(i=>en("services",i)).join(", "),styles:d.styles.map(i=>en("styles",i)).join(", "),age:en("age",d.age),budget:en("budget",d.budget),time:en("time",d.time)});
+sendLead(payload,"brief");
 fetch(CFG.formEndpoint,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)}).then(ok).catch(manual)}
 document.addEventListener("input",ev=>{const k=ev.target.dataset&&ev.target.dataset.i;if(k)d[k]=ev.target.value});
 document.addEventListener("click",ev=>{const t=ev.target.closest("button");if(!t)return;
@@ -353,6 +357,7 @@ try{localStorage.setItem("vow_lang",lang)}catch(_){}
       const email=(f.email.value||"").trim(),name=(f.name.value||"").trim();
       if(!/^\S+@\S+\.\S+$/.test(email)){msg.textContent=box.dataset.err;return}
       const payload={lang,name,email,brand:"(lead magnet)",about:"Lead magnet: one-page marketing plan",summary:`Lead magnet download — one-page marketing plan\nName: ${name}\nEmail: ${email}\nPage: ${location.href}`,page:location.href};
+      sendLead(payload,"lead_magnet");
       if(CFG.formEndpoint){fetch(CFG.formEndpoint,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)}).catch(()=>{})}
       track("generate_lead",{method:"lead_magnet"});
       f.hidden=true;msg.innerHTML="";const p=document.createElement("span");p.textContent=box.dataset.ok+" ";
